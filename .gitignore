@@ -1,3 +1,5 @@
 build/
 *.o
 tools/trace/trace
+__pycache__/
+*.pyc

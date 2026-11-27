@@ -1,0 +1,4 @@
+# JTS bank4 vector $0000 dispatch targets (union over both JMP ($0000) sites).
+# site $8049: table at $804E (X=0->$8148, X=2->$8148, X=4->$823D; static, exact).
+# site $8832: trace-observed (jts_play.bin, 1399 hits).
+0000 4 8148 823D 8845 8846 885D 88D5 88ED 8914 894A

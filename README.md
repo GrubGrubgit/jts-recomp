@@ -10,4 +10,4 @@ Pipeline (seeded from bm-recomp, same mechanism):
 - tools/lift/gen_bank.py + lift.py: slice a bank .s into kept groups, lift to portable C in gen/;
 - tools/lift make test: pipeline self-tests on fixtures (incl. ROM loader sanity vs reset stub).
 
-Status: scaffold (pipeline proven on fixtures; game lift pending).
+Status: lift started (bank4 lifted, see TRACER.md).

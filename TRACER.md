@@ -30,3 +30,13 @@ Next: boot trace -> survey -> first lift.
 - Repro: tape + trace -> tracefeed.py -> tentries -> disasm bank4 section ->
   gen_bank.py -> gen_addr.py -> gen_bank.py (+VEC/ADDRMAP/PROV) -> lift -> cc.
   Full ROM parity holds throughout (marking bytes as code changes no output).
+
+## Bank 4 smoke (2026-11-27)
+
+- fork-per-entry over all 413 lifted functions, zero-state, 1s alarm:
+  return=153, timeout=250 (hardware-wait loops, need trace-state oracle next),
+  honest traps=10 (SIGTRAP): b4_L0000 (JSR $0000), b4_LEFFD (alias),
+  b4_L867F (X-CODE range trap), b4_L9809 (data-gap trap),
+  entry_8030/8031/803F/8043/8044/8049 (dispatch cluster, zero vector).
+  trap(SIGILL/SIGABRT)=0, BAD(other)=0, hangs=0. No UB observed.
+- Note: __builtin_trap raises SIGTRAP on aarch64, counted as honest trap.

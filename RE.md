@@ -1,0 +1,81 @@
+# Journey to Silius (USA) - reverse-engineering notes
+
+Device-local RE supporting the static recompilation and the multi-game
+data-pack design. Methods (byte census, pointer-run scans, text-table
+decoding) are game-agnostic; the same scripts segment any MMC1 ROM
+(see tools/re/). Companion: ../fq-recomp/RE.md (Fester findings) and
+../jts-recomp/SURVEY.md (no shared code, one shared period table).
+
+Sources: ../work/roms-new/journey-to-silius-usa.nes (262160B, crc32
+8f77cce0, MMC1, PRG 8x16KB + CHR 16x8KB) + ../jts-disasm (ROM-PARITY-OK)
++ tracer tapes (tapes/, work/traces/jts_*.bin). Public docs are thin:
+Data Crystal has a 10-entry RAM map and 3 text tables, no ROM map.
+
+## 1. PRG bank inventory
+
+| bank | survey (static) | census | role |
+| 0 | 0 code ranges | ent 7.09, 342 text-runs | MIXED data + text (see 3) |
+| 1 | 20 ranges, 1320 insns, 17 clean (lifted) | ent 5.22, 6063x FF | code + font/charset data (see 4) |
+| 2 | 3 ranges (lifted, data bank) | ent 4.66, 4057x 0x11, 252-ptrun | DATA: sprite table 0x9126-0x971A + sparse data |
+| 3 | 0 code ranges | ent 1.92, 6820x 0x11, 77-ptrun | SPARSE DATA with 0x11 fill (see 5) |
+| 4 | 16 ranges, 1577 insns (lifted) | story ASCII at file 0x1574+ | engine code + INTRO STORY text (see 2) |
+| 5 | 13 ranges, 690 insns (lifted) | ~17 APU writes | SOUND driver, VEC 0x00E3 dispatch (see TRACER.md) |
+| 6 | 63 ranges, 2709 insns (lifted, static-only) | - | code, unmapped in boot/early play |
+| 7 | OS lifted, 549 entries | MMC1 init seq | fixed-bank OS: NMI 0xC151, vectors 0xFFF3/4/7 (see TRACER.md) |
+
+(ent = byte entropy; 0xFF/0x00 counts locate pads; ptrun = longest run
+of same-bank LE pointers 0x8000-0xBFFF; scanner: tools/re/census.py,
+calibrated on BM banks 0-2 where 61/112/23 = known level tables.)
+
+## 2. Intro story (bank 4, file 0x1574-0x1727 approx, plain ASCII)
+
+CPU address = file offset + 0x8000 (bank 4 maps at 0x8000). Lines:
+AFTER MANY YEARS OF SPACE / COLONY DEVELOPMENT, / JAY'S FATHER HAS
+PASSED (apostrophe) / THE EVENING NEWS REPORTED / THAT JAY'S
+FATHER'S DEATH / WAS AN ACCIDENT. / SEVERAL DAYS LATER JAY / FINDS
+A FLOPPY DISK LEFT / IN HIS FATHER'S ROOM. / I HEAR THE TERRORIST
+ARE / PLANNING AGAINST THE / COLONY DEVELOPMENT. / YOU MUST COMPLETE
+MY / MISSION IF I CANNOT. / THEY WILL PAY THE PRICE / FOR THE DEATH OF
+MY / FATHER, LOOK! OUR COLONY'S / COMPLETED NOW.
+
+Pack relevance: STORY-TEXT module (localizable/editable content).
+
+## 3. Text tables (Data Crystal TBL, values are file-byte values)
+
+Main: 0x0A-0x23 = A-Z, 0x24-0x32 = ? ! apostrophe - , . (c) - quote,
+0xFC = space. Title table and weapon-select table use nibble-mapped
+0xXF codes (see DC TBL: BA=O BB=E CA=S ... FA=T FB=Y FC=D FD=L ...).
+Most bank-0 decodable runs are NOT English (data bytes colliding with
+TBL range); real text strings must be located via code refs (open).
+Decoder: tools/re/jtstext.py.
+
+## 4. Font/charset (bank 1)
+
+File 0x2B43: ABCDEFGHIJKLMNOPQRSTUVWXYZ?! '-,. (display order).
+File '1E: LABMNCDOPEFQRGHSTIJUVKEW (stored/tile order? open).
+Reversed-alphabet runs in banks 4/5 are driver tables, not text.
+
+## 5. 0x11 fill marker (banks 2, 3)
+
+0x11 occurs 6820x in bank 3 and 4057x in bank 2 (top nonzero value in
+both). Hypothesis: empty/skip marker in sparse data. Verify against
+engine reads (open). Bank 3 layout: 9359 nonzero bytes in ~700 islands
+(island map: tools/re/island.py); longest solid runs 56-1660 bytes.
+
+## 6. RAM map (Data Crystal, UNVERIFIED against our build)
+
+0x30-0x33 screen x/y lo/hi, 0x34 run speed, 0x53 lives, 0xB0 health,
+0x017E checkpoint, 0x0177 scroll boundary.
+
+## 7. Cross-game matrix (shared vs per-game)
+
+Shared ARCHITECTURE (all three games): MMC1 reset/init sequence
+(STA 0xFFFF/0xE000/0xC000/0xA000) in every fixed bank; one switchable
+bank holds the sound driver (BM b5, JTS b5, FQ b3) with fixed-bank init;
+bank-switched engine + fixed-bank OS split.
+Shared COMPONENTS: 6502/MMC1/NMI/APU runtime shape, lift pipeline
+(tracer/survey/lift/smoke), CHR 2bpp codec, text-table decoder pattern.
+NOT shared: any code bytes (SURVEY.md), any CHR 4KB slice (census),
+sound-driver tables, level formats (BM pointer tables verified; JTS
+ TBD section 5; FQ encoded rows, see ../fq-recomp/RE.md), CHR bank
+roles, palettes, text encodings (JTS TBL vs FQ ASCII/0x5D-space).

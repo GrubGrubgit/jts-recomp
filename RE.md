@@ -79,3 +79,15 @@ NOT shared: any code bytes (SURVEY.md), any CHR 4KB slice (census),
 sound-driver tables, level formats (BM pointer tables verified; JTS
  TBD section 5; FQ encoded rows, see ../fq-recomp/RE.md), CHR bank
 roles, palettes, text encodings (JTS TBL vs FQ ASCII/0x5D-space).
+
+## 8. Data tables for the bank-4 engine (decoded 2026-11-28)
+
+Bank 5 file 0x15E0+: 15/16-byte struct array, pointer field at record
++13 holding bank-4 targets (8x 95DF + 2x 95FF interleaved pattern) -
+likely the sound/engine interface table (bank 5 is the sound driver;
+reader lives in lifted bank5 C - name it). Bank 2 file 0x13D8+: small
+pointer tables padded with a 9414 default (sub-tables 957E-95E7,
+94E3-9523, 9553-9571, ~0x13 stride) - level/enemy data tables for the
+bank-4 engine; 9414 = default/empty entry (verify in reader code).
+Bank 0 holds bank-4-space refs incl. 9500 (file 04D2/0508/06BB): bank
+0 IS bank-4-engine data (level data lives here, not just text).

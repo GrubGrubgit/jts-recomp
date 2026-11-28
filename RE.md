@@ -117,3 +117,19 @@ $11 = "empty/default" across JTS data AND runtime state. zp 0x14 /
 0x16 roles + the L81EA caller (LDA $1C AND #$FB, JSR fixed-bank
 LCD88, branch on $BA) still open - bank 6 has zero trace coverage
 (never mapped in boot/play tapes), so naming needs new tapes.
+
+## 11. CHR roles + palettes from frame snapshots (R4/R5, 2026-11-28)
+
+Tracer -r mode dumps per-frame RAM+VRAM+trailer (pal[32], scroll,
+reg2000, chr0/chr1, mmc_ctrl, PC, PRG bank); parser tools/re/snaps.py.
+JTS 1800f play tape: title chr=4KB 00/01 (8KB bank 0 = text+sprites
++title art; cmd list shows bank-1 title palette table @file 0x3321
+stored VERBATIM with 0x0F bytes). Gameplay: chr0=00 fixed = sprites,
+chr1 = 0x1E then 0x1D then 0x1F = background CHR per sub-area (4KB
+banks; 8KB banks 0xF/0xE). PRG pairs observed: fixed b7 + switchable
+b5 (sound) with b4 engine moments (fr810 pc=C821 prg=4). Palettes:
+bank-4 PPU-upload COMMAND STREAMS (fragments @0x8B52/0x925E/0x9262/
+0x9364: color runs inline after addr/len bytes, no 0x0F separators -
+command format decode is R6 work); 6 distinct area-1 bg palettes +
+fade frames in snaps. Full per-area coverage needs longer tapes
+reaching areas 2+ (open).

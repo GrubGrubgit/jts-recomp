@@ -158,3 +158,33 @@ runtime designs, so it waits for the engine phase:
 - 5 JMP-IND sites: C4F5/C50B/C7BD/C7EF share $0000 (C7BD/C7EF mined
   above; C4F5/C50B unobserved); CD49 uses $00F4. VECs need the runtime.
 - Tentative entries already in: C723/C7C0 (tracefeed, real).
+
+## Bank 7 -- fixed-bank OS lift (2026-11-28)
+
+- Pre-lift tracefeed refresh: bank7 tentries were stale (only C723/C7C0).
+  Regenerated union boot+play added 60 (NMI entry C151-C1CB block, pad-loop
+  C802-C817, vectors FFF3/FFF4/FFF7). Rebuild ROM-PARITY-OK (code 8145B to
+  8286B). Banks 1/2/4/5/6 verified complete (MISSING=0), no changes.
+- 37 ranges/3966 insns, 26 clean; blockers: 4x JMP ($0000) + 16 X-CODE +
+  3 C77D inline tables + CD49 dormant + CB4E dormant + C1DB RTI.
+- VEC tools/lift/vec0000_b7.txt (183 targets): C4F5 = fixed table LC50E+Y
+  (105 plausible bank6 vectors), C50B = bank1 [$8000+Y] (96 plausible),
+  C7BD = B32A-stub + DA5B-entry, C7EF = B339-stub. Cross-bank targets stay
+  honest L-stubs first lift (swbank trampolines are engine-linking work).
+- Inline tables after noreturn jsr C77D truncated + self-jmp (JTS bank1
+  pattern): DA4E-DA5A (execution-proven, resume DA5B = lda $FF),
+  DAA4-DAAF (resume DAB0 = jsr C8F8), DB51-DB5D incl valid-decode and
+  ($0F,x) (resume DB5E = lda #$FC). Resume labels auto-entries via ADDRMAP.
+- EXCL: CD36-CD4B (dormant $00F4 dispatch, CD49 unobserved) + CB4E-CB59
+  (dormant fn, branch-skipped ROL $016A ByteTable island CB57-CB59).
+- C1DB RTI lifts as terminator (no action; BM lifted_rti precedent).
+- Pad-loop C802-C817 was a harvest miss (standard LDA4116/LSR/ROL reader)
+  now Code via tracefeed; no patch needed.
+- Repro: tools/lift/lift_bank7.py (VEC+EXCLs -> patch x3 -> recompute ->
+  gen_addr -> lift). 549 entries, 15 stubs. gen/bank7.c gcc clean.
+
+## Bank 7 smoke (2026-11-28)
+
+- 747 fns in halves (0-375 + 375-747): return=174, trap=234 (VEC
+  cross-bank stubs + X-CODE switchable stubs + noreturn self-jmps),
+  timeout=339 (hardware waits + NMI loops), BAD=0.

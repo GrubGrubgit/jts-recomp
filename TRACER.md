@@ -118,3 +118,19 @@ Next: boot trace -> survey -> first lift.
   3 dead self-loops), BAD(other)=0, hangs=0. No UB observed.
 - Traced entries B300/B32A/B339 all lifted as real entries.
 - Note: __builtin_trap raises SIGTRAP on aarch64, counted as honest trap.
+
+## Bank 2 -- first lift (2026-11-28)
+
+- Data bank (zero trace coverage in boot+play): 3 Code ranges, only
+  9052-90FD is real code (entry_9052/entry_90C0 + branches, 15 entries).
+- Two unreferenced harvest false-positives EXCLuded (sole refs are their own
+  labels): 9107-9125 (30B OAM-fill stub with no terminator falling into the
+  9126-971A sprite table; $92 at 9125 is table data) and 971B-9727 (data
+  bytes with $8B/$37 illegals). No VEC/ADDRMAP; zero stubs (self-contained).
+- Lift: lift_bank2.py (gen_bank + 2 EXCLs). gen/bank2.c compiles clean.
+
+## Bank 2 smoke (2026-11-28)
+
+- fork-per-entry over all 15 lifted functions, zero-state, 1s alarm:
+  return=7, trap=0, timeout=8 (hardware waits), BAD(other)=0, hangs=0.
+- Note: __builtin_trap raises SIGTRAP on aarch64, counted as honest trap.

@@ -3,3 +3,4 @@ build/
 tools/trace/trace
 __pycache__/
 *.pyc
+*.snip

@@ -1,0 +1,6 @@
+# JTS bank5 vector $00E3 dispatch targets (union over all three jmp (L00E3) sites).
+# site $81B3: X=$E0-$FF, lo=L82BB hi=L829B (code-stream tables); all 32 static pairs plausible; 13 dynamic (play+boot).
+# site $81F5: X=$F5-$FF, lo=L847F hi=L8474 (byte tables); all 11 static; 4 dynamic.
+# site $8726: X=$80-$FF, lo=L86A3 hi=L8693 (byte tables); 91/128 static plausible (37 <$8000 excluded as unreached); 5 dynamic.
+# Dynamic landings via sitescan (play+boot traces). Static-dynamic cross-check: every dynamic target is in the static enumeration.
+00E3 5 8051 83BB 83C4 83D7 83F2 840D 8416 8425 8439 844D 845E 846C 8477 848B 84A7 84AA 84B3 84BC 84C4 84CD 84D6 84EE 84FE 8513 853E 8569 857F 8585 8588 8591 85A1 85AA 85B3 85BD 85BF 85C9 85D9 85E1 85E2 85E7 8607 860B 861F 862F 8688 86E3 87A3 87B3 87BA 87DA 87E3 87EB 8803 8813 8828 8853 887E 8D15 8D40 8D4C 8D87 900A 93A9 98A9 9DA5 9DE1 9DEA A3E0 A511 A587 A58D A685 A851 A8C8 A918 A9B9 AA60 B1DE B929 B98D B9BF BD9D BDC8 BDDC BF12 BF13 BF40 BF8D C851 C86C C887 C898 C8A5 C8E5 D003 DCE3 DE51 E0C8 E107 E1E4 E1EA E230 E307 E340 E3D0 E3E3 E400 E407 E4E4 E4E5 E587 E59D EA10 EA8D F788 FEB9

@@ -68,3 +68,30 @@ Next: boot trace -> survey -> first lift.
   timeout=179 (hardware-wait loops + the dead L81D9 self-loop),
   BAD(other)=0, hangs=0. No UB observed (SEGV would count BAD).
 - Note: __builtin_trap raises SIGTRAP on aarch64, counted as honest trap.
+
+## Bank 5 -- first lift (2026-11-28)
+
+- Sound driver (APU init entry_8009; 3x jmp (L00E3) command dispatch at
+  $81B3/$81F5/$8726, all sharing vector $00E3). Post-tracefeed survey:
+  13 ranges, 690 insns, 11 clean; only blockers the 3 JMP-IND sites.
+- Static tables: site1 X=$E0-$FF via code-stream L82BB/L829B (L829B is a
+  *+1 alias into the sta $E6 operand byte; all 32 pairs plausible);
+  site2 X=$F5-$FF via byte tables L847F/L8474 (all 11); site3 X=$80-$FF via
+  byte tables L86A3/L8693 (91/128 plausible; 37 <$8000 never occur).
+- Dynamic landings via sitescan (play+boot): 13+4+5 targets; EVERY dynamic
+  target is inside the static enumeration (cross-check holds both ways).
+- Disasm side: tracefeed play+boot -> bank1:2 bank5:26 bank7:2 new entries
+  (jts-disasm info rebuild, ROM-PARITY-OK); bank5 code 466->1533B.
+- VEC tools/lift/vec00E3.txt = union (116 targets), sound by the bank4
+  argument. Flow: lift_bank5.py: gen_bank(VEC) -> gen_addr(ADDRMAP+PROV,
+  106 addrs) -> gen_bank(VEC+ADDRMAP+PROV) -> lift -> cc.
+- Lift: gen/bank5.c (197 entries) compiles clean (gcc -c -O1).
+
+## Bank 5 smoke (2026-11-28)
+
+- fork-per-entry over all 197 lifted functions, zero-state, 1s alarm:
+  return=40, trap=90 (all L-named VEC-target stubs for static-only,
+  never-observed command values; EVERY trace-observed dispatch target is a
+  real lifted entry), timeout=67 (hardware waits), BAD(other)=0, hangs=0.
+  No UB observed (SEGV would count BAD).
+- Note: __builtin_trap raises SIGTRAP on aarch64, counted as honest trap.

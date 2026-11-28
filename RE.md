@@ -91,3 +91,15 @@ pointer tables padded with a 9414 default (sub-tables 957E-95E7,
 bank-4 engine; 9414 = default/empty entry (verify in reader code).
 Bank 0 holds bank-4-space refs incl. 9500 (file 04D2/0508/06BB): bank
 0 IS bank-4-engine data (level data lives here, not just text).
+
+## 9. NMI driver (fixed bank, entry 0xC151 - decoded 2026-11-28)
+
+pha; 0x016F gate (else CC22); X->0xFB Y->0xFA; if 0xF9==0x55: OAM DMA
+(0x2003=00, 0x4014=02); JSR CB12, C882; PPU: 0x2000<-0xFF,
+0x2001<-0xFE, read 0x2002, 0x2005<-0xFD/0xFC; JSR C723 (sound tick),
+C70D, C82B; bank-switch dance via LC6ED (A=bank number, then JSR
+into 0x8000 window: C7BD lands B32A/DA5B); epilogue clears 0xF9,
+restores Y/X, pla, RTI. So: magic 0xF9/0x55 = frame-update flag;
+0xFC/0xFD/0xFE/0xFF = scroll-lo/scroll-hi/ppu-mask/ppu-ctrl shadow
+registers; LC6ED = the cross-bank call helper (engine runtime must
+implement this pattern: set bank, call window, restore).

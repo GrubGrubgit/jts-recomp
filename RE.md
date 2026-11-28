@@ -133,3 +133,18 @@ bank-4 PPU-upload COMMAND STREAMS (fragments @0x8B52/0x925E/0x9262/
 command format decode is R6 work); 6 distinct area-1 bg palettes +
 fade frames in snaps. Full per-area coverage needs longer tapes
 reaching areas 2+ (open).
+
+## 12. Three-way comparison vs Blaster Master (2026-11-28)
+
+Full note: scratch/BM-COMPARE.md (shared with BM agent). Headlines:
+(a) NMI gates form a trio - JTS $F9==$55, FQ $C0==$AC, BM $12-bit7
+(all must be established by reset or NMI idles). (b) $11 sentinel is
+JTS-SPECIFIC: BM level banks carry $11 at 0.6-1.8% (background), FQ
+b0 0.13%, vs JTS b2/b3 25-42%; no CMP #$11 in BM lift (only ADC/SBC).
+(c) Pad input is the Sunsoft-standard algorithm in all three (strobe,
+8x LSR/ROL, new = cur & (cur^held), ORA-merge, NMI-polled); cells are
+$F5-$F8 in BM *and* FQ, relocated to $0160-$0165 in JTS. (d) FQ entity
+headers point at $51xx - inside BM's documented $0500-5FF level-data
+staging range (same-buffer hypothesis, open). (e) CORRECTION: sound
+tables are not fully per-game - BM bank5 +$03EE == FQ bank3 +$06C3
+(one shared period table; drivers otherwise diverged).

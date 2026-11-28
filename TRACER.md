@@ -95,3 +95,26 @@ Next: boot trace -> survey -> first lift.
   real lifted entry), timeout=67 (hardware waits), BAD(other)=0, hangs=0.
   No UB observed (SEGV would count BAD).
 - Note: __builtin_trap raises SIGTRAP on aarch64, counted as honest trap.
+
+## Bank 1 -- first lift (2026-11-28)
+
+- Post-tracefeed survey: 20 ranges, 1320 insns, 17 clean; 3 blocked ranges
+  with 9 UNDOC bytes, all dead data after noreturn trampolines (LC77D/LC7C0
+  PROVEN noreturn: pla/pla + jmp indirect, same shape as bank6 LCD36).
+- Four contaminated groups neutralized in lift_bank1.py (gen_bank -> patch
+  snip -> recompute entries/stubs -> lift): entry_B300 truncate at jsr
+  LC77D (delete dead gap+bpl); LB320 whole group is misdecoded data, only
+  ref was the dead bpl -> dropped; entry_B32A truncate at jsr LC7C0;
+  LB449 truncate at jsr LC77D (delete 11-line dead tail incl second
+  noreturn jsr). Dead branch targets (LB362/LB36E/LB489/...) stay kept.
+- No VEC/ADDRMAP (no JMP-IND/X-CODE); 16 stubs stay honest traps (13
+  fixed-bank + 3 dead bmi-chain data labels).
+- Lift: gen/bank1.c (163 entries) compiles clean (gcc -c -O1).
+
+## Bank 1 smoke (2026-11-28)
+
+- fork-per-entry over all 179 lifted functions, zero-state, 1s alarm:
+  return=57, trap=39 (all via the 16 stubs), timeout=83 (hardware waits +
+  3 dead self-loops), BAD(other)=0, hangs=0. No UB observed.
+- Traced entries B300/B32A/B339 all lifted as real entries.
+- Note: __builtin_trap raises SIGTRAP on aarch64, counted as honest trap.

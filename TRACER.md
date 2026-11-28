@@ -134,3 +134,27 @@ Next: boot trace -> survey -> first lift.
 - fork-per-entry over all 15 lifted functions, zero-state, 1s alarm:
   return=7, trap=0, timeout=8 (hardware waits), BAD(other)=0, hangs=0.
 - Note: __builtin_trap raises SIGTRAP on aarch64, counted as honest trap.
+
+## Bank 7 -- scope (engine-phase, NOT lifted yet)
+
+Post-tracefeed survey: 34 ranges, 3904 insns, 22 clean; 12 blocked
+(X-CODE 16, SYS/RTI 1, JMP-IND 5, UNDOC 28). Lifting needs three
+runtime designs, so it waits for the engine phase:
+- Cross-bank calls: ~10 X-CODE JSRs into the $8000 window from fixed
+  bank (protocol: LDA bank + JSR switch helper e.g. LC6ED, then JSR).
+  PROVEN live: fixed-bank dispatcher C7BD lands B32A (bank1) and DA5B
+  (bank7); C7EF lands B339 (bank1) mid-play (sitescan7). A lifted b7
+  function cannot C-call a b1 function in the same TU: needs the
+  cross-bank call runtime (swbank trampolines; runtime.h already has
+  the swbank pointer + RD window plumbing in prototype).
+- Inline dispatch tables: 3x jsr C77D/C7C0 (both PROVEN noreturn:
+  pla/pla + jmp indirect) with INLINE tables after the JSR (DA4E-DA5A
+  confirmed by execution: DA4B runs, DA4E-DA5A skipped, DA5B resumes).
+  Table bytes decoded as fake code (jsr $0F0F, UNDOC $0F/$17). Extents
+  per site needed (A at call or next-executed analysis).
+- NMI/RTI: NMI entry (C151 region) is clean; only the RTI tail
+  (C1DB) blocks (lift.py has no RTI runtime; BM excluded its NMI tail
+  the same way). Reset path (C000-C150) is clean and kept.
+- 5 JMP-IND sites: C4F5/C50B/C7BD/C7EF share $0000 (C7BD/C7EF mined
+  above; C4F5/C50B unobserved); CD49 uses $00F4. VECs need the runtime.
+- Tentative entries already in: C723/C7C0 (tracefeed, real).

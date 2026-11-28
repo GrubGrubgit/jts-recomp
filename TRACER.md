@@ -40,3 +40,31 @@ Next: boot trace -> survey -> first lift.
   entry_8030/8031/803F/8043/8044/8049 (dispatch cluster, zero vector).
   trap(SIGILL/SIGABRT)=0, BAD(other)=0, hangs=0. No UB observed.
 - Note: __builtin_trap raises SIGTRAP on aarch64, counted as honest trap.
+
+## Bank 6 -- first lift (2026-11-28)
+
+- Static: 63 ranges, 2709 insns, 62 clean; sole survey blocker is one UNDOC
+  byte at 9854 (stray data byte ending the 9844-9854 Code range; 9844 is an
+  unreferenced harvest false-positive, so EXCL 9844-9854 drops it cleanly).
+- Wrinkle: group L81D9 (lda $B8 + jsr LCD36) carries 12 trailing snip bytes
+  (81DE-81E9, info-marked ByteTable) that lift.py rejects (gaps only skipped
+  after jmp/rts/rti). LCD36 is PROVEN noreturn (fixed-bank trampoline:
+  pla/pla pops the return address, ends jmp (L00F4)), so the gap is dead.
+  Fix: dead self-loop jmp (hang-if-reached, smoke-timeout-honest; in practice
+  unreachable since LCD36 is an unlinked fixed-bank stub that traps).
+- No trace coverage: bank6 is mapped by NEITHER boot nor jts_start tapes
+  (bankcov: boot b1=281 b5=603 b7=676; play b1=320 b4=812 b5=626 b7=853;
+  b6=0 both). Static-only lift: no VEC/ADDRMAP/tracefeed (no JMP-IND/X-CODE
+  blockers). 24 fixed-bank stubs (LC475..LEA67) stay as honest traps.
+- Repro: tools/lift/lift_bank6.py (gen_bank EXCL 9844-9854 -> patch L81D9 gap
+  -> recompute entries/stubs -> lift). Byte-identical across runs.
+- Lift: gen/bank6.c (404 entries, 14461 lines) compiles clean (gcc -c -O1).
+
+## Bank 6 smoke (2026-11-28)
+
+- fork-per-entry over all 428 lifted functions, zero-state, 1s alarm:
+  return=120, trap=129 (all via the 24 fixed-bank stubs: LE46C x28, LCD88
+  x22, LE461 x17, ... -- every trapped fn transitively calls a stub),
+  timeout=179 (hardware-wait loops + the dead L81D9 self-loop),
+  BAD(other)=0, hangs=0. No UB observed (SEGV would count BAD).
+- Note: __builtin_trap raises SIGTRAP on aarch64, counted as honest trap.

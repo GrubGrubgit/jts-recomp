@@ -4,7 +4,7 @@
 # LC77D and LC7C0 are PROVEN noreturn (fixed-bank: pla/pla pops the return
 # address, ends with an indirect jump, same shape as bank6 LCD36).
 # Four contaminated groups are neutralized; dead branch targets stay kept.
-import os, subprocess, sys
+import os, re, subprocess, sys
 BASE = "/data/data/com.termux/files/home/storage/AiAgent/def7cmrvqe"
 W = sys.argv[1] if len(sys.argv) > 1 else BASE + "/work/banks-jts"
 OUT = sys.argv[2] if len(sys.argv) > 2 else BASE + "/jts-recomp/gen/bank1.c"
@@ -21,40 +21,46 @@ print("gen_bank lift exit (expect nonzero):", r.returncode)
 lines = open(SNIP).read().splitlines()
 def find(pfx):
     return next(i for i, ln in enumerate(lines) if ln.startswith(pfx))
+def next_entry(fr):
+    for j in range(fr, len(lines)):
+        s = lines[j]
+        if s and s[0] not in (" ", chr(9), ";", ".") and ":" in s:
+            nm = s.strip().split(":", 1)[0].strip()
+            if nm.startswith("entry_"):
+                return j
+    raise AssertionError("no next entry")
+def span_labels_ok(lo, hi):
+    for k in range(lo, hi):
+        ln = lines[k]
+        if ln and ln[0] not in (" ", chr(9), ";", ".") and ":" in ln:
+            lab = ln.strip().split(":", 1)[0].strip()
+            if not lab or " " in lab:
+                continue
+            for m, ol in enumerate(lines):
+                if (m < lo or m >= hi) and lab in re.split("[" + chr(92) + "s,:;]+", ol.split(";")[0]):
+                    raise AssertionError("live ref to dead-span label " + lab + ": " + ol[:80])
+def kill_span(jsr_idx, end_idx, jmp_line, tag):
+    span_labels_ok(jsr_idx + 1, end_idx)
+    del lines[jsr_idx + 1:end_idx]
+    lines.insert(jsr_idx + 1, jmp_line)
+    print("patched " + tag)
 i = find("entry_B300:")
 while not (lines[i].strip().startswith("jsr") and "LC77D" in lines[i]):
     i += 1
-assert "; gap 1 $0F" in lines[i+1]
-assert "bpl" in lines[i+2] and "LB320" in lines[i+2]
-lines[i+1] = "        jmp     entry_B300"
-del lines[i+2]
-print("patched entry_B300")
-a = find("LB320:")
-b = find("entry_B32A:")
-assert a < b
-for ln in lines[b:]:
-    assert "LB320" not in ln, "live LB320 ref: " + ln[:60]
-del lines[a:b]
-print("dropped LB320 dead-data group")
+e = next_entry(i + 1)
+assert lines[e].startswith("entry_B32A:"), lines[e]
+kill_span(i, e, "        jmp     entry_B300 ; DEAD: jsr LC77D noreturn (pla/pla + jmp ind)", "entry_B300")
 i = find("entry_B32A:")
-assert "jsr" in lines[i+1] and "LC7C0" in lines[i+1]
-assert lines[i+2].strip() == "sec"
-assert lines[i+3].strip() == "plp"
-assert "; gap 1 $17" in lines[i+4]
-assert "bmi" in lines[i+5] and "LB36E" in lines[i+5]
-assert lines[i+6].strip().startswith("; gap 7")
-lines[i+2] = "        jmp     entry_B32A"
-del lines[i+3:i+7]
-print("patched entry_B32A")
+assert "jsr" in lines[i+1] and "LC7C0" in lines[i+1], lines[i+1]
+e = next_entry(i + 1)
+assert lines[e].startswith("entry_B339:"), lines[e]
+kill_span(i + 1, e, "        jmp     entry_B32A ; DEAD: jsr LC7C0 noreturn", "entry_B32A")
 i = find("LB449:")
 while not (lines[i].strip().startswith("jsr") and "LC77D" in lines[i]):
     i += 1
-assert "; gap 1 $0F" in lines[i+1]
-assert "bmi" in lines[i+2] and "LB489" in lines[i+2]
 j = find("LB489:")
-lines[i+1] = "        jmp     LB449"
-del lines[i+2:j]
-print("patched LB449")
+assert i < j
+kill_span(i, j, "        jmp     LB449 ; DEAD: jsr LC77D noreturn", "LB449")
 open(SNIP, "w").write(NL.join(lines) + NL)
 print("snip patched: 4 dead-data groups neutralized")
 def islab(ln):

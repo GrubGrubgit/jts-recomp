@@ -14,7 +14,7 @@
 # this lift is static-only: no VEC/ADDRMAP/tracefeed needed (no JMP-IND or
 # X-CODE blockers). 24 fixed-bank stubs stay as honest traps.
 # usage: lift_bank6.py [WORKDIR] [SNIP] [OUT_C]  (defaults below)
-import os, subprocess, sys
+import os, re, subprocess, sys
 BASE = "/data/data/com.termux/files/home/storage/AiAgent/def7cmrvqe"
 W = sys.argv[1] if len(sys.argv) > 1 else BASE + "/work/banks-jts"
 SNIP = sys.argv[2] if len(sys.argv) > 2 else BASE + "/work/jts_b6work.snip"
@@ -30,14 +30,23 @@ print(r.stdout[-600:])
 print("gen_bank lift exit (expect nonzero: L81D9 gap):", r.returncode)
 lines = open(SNIP).read().splitlines()
 idx = next(i for i, ln in enumerate(lines) if ln.startswith("L81D9:"))
-assert lines[idx+1].strip().startswith("jsr"), lines[idx+1]
-assert "; gap 8 $4E" in lines[idx+2], lines[idx+2]
-assert "; gap 4 $21" in lines[idx+3], lines[idx+3]
-assert lines[idx+4].startswith("entry_81EA:"), lines[idx+4]
-lines[idx+2] = "        jmp     L81D9 ; DEAD: jsr LCD36 noreturn (pla/pla + jmp ind)"
-del lines[idx+3]
+assert "LCD36" in lines[idx+1] and lines[idx+1].strip().startswith("jsr"), lines[idx+1]
+def is_label(ln):
+    return ln and ln[0] not in (" ", chr(9), ";", ".") and ":" in ln and ":=" not in ln.split(";")[0]
+e = next(j for j in range(idx + 2, len(lines)) if is_label(lines[j]))
+for k in range(idx + 2, e):
+    ln = lines[k]
+    if ln and ln[0] not in (" ", chr(9), ";", ".") and ":" in ln:
+        lab = ln.strip().split(":", 1)[0].strip()
+        if lab and " " not in lab:
+            for m, ol in enumerate(lines):
+                if (m < idx + 2 or m >= e) and lab in re.split("[" + chr(92) + "s,:;]+", ol.split(";")[0]):
+                    raise AssertionError("live ref to dead-span label " + lab + ": " + ol[:80])
+del lines[idx+2:e]
+lines.insert(idx + 2, "        jmp     L81D9 ; DEAD: jsr LCD36 noreturn (pla/pla + jmp ind)")
 open(SNIP, "w").write(NL.join(lines) + NL)
 print("snip patched: L81D9 gap -> dead self-loop")
+
 def islab(ln):
     return ln and ln[0] not in (" ", chr(9), ";", ".") and ":" in ln.strip()
 def labaddr(nm):

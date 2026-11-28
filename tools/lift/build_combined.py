@@ -1,5 +1,5 @@
 # build_combined.py: JTS engine TU link (E1).
-import os, re, subprocess
+import os, re, shutil, subprocess
 BASE = "/data/data/com.termux/files/home/storage/AiAgent/def7cmrvqe"
 JTS = BASE + "/jts-recomp"
 ENG = JTS + "/build/engine"
@@ -8,6 +8,8 @@ NORETURN = {"LC77D","LC7C0","LCD36"}
 def labaddr(nm):
     t = nm[6:] if nm.startswith("entry_") else nm[1:]
     return int(t,16)
+shutil.copy(JTS+"/tools/lift/runtime.h", ENG+"/runtime.h")
+print("runtime.h synced from tools/lift")
 args = []
 for sn,b in SNIPS:
     assert os.path.exists(sn), "missing snip "+sn
@@ -69,6 +71,10 @@ with open(ENG+"/engine_link.c","w") as f:
             f.write("    if (swbank == prg[%d]) { b%d_%s(); return; }\n" % (pb,pb,pn))
         f.write("    __builtin_trap();\n}\n")
 print("window dispatchers:", len(win_needed))
+r = subprocess.run(["python3", JTS+"/tools/lift/oam_inline.py"], capture_output=True, text=True)
+print(r.stdout[-600:])
+print(r.stderr[-600:])
+assert r.returncode == 0, "oam_inline failed"
 with open(ENG+"/combined.c","w") as f:
     f.write('#include "runtime.h"\n')
     for b in (1,2,4,5,6,7):

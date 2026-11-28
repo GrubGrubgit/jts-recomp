@@ -103,3 +103,17 @@ restores Y/X, pla, RTI. So: magic 0xF9/0x55 = frame-update flag;
 0xFC/0xFD/0xFE/0xFF = scroll-lo/scroll-hi/ppu-mask/ppu-ctrl shadow
 registers; LC6ED = the cross-bank call helper (engine runtime must
 implement this pattern: set bank, call window, restore).
+
+## 10. $11 = empty/default sentinel (runtime proof, 2026-11-28)
+
+Bank 6 L81FA (lifted b6_L81FA, CPU 0x81FA): if zp 0x14 == 0, load
+zp 0x16 and BINARIZE it - CMP #$11 / BCS takes LDA #$11, else
+(CMP #$F1 never takes for values < $11) falls to LDA #$F0, STA
+0x16. So runtime state byte 0x16 is forced to either $11 or $F0.
+More LDA #$11 writers at lifted addrs .c:1584/1966/2384/2880/2947.
+Together with the $11 fills dominating data banks 2 (6820x in b3
+per census; sprite-table fill) and 3, the picture is consistent:
+$11 = "empty/default" across JTS data AND runtime state. zp 0x14 /
+0x16 roles + the L81EA caller (LDA $1C AND #$FB, JSR fixed-bank
+LCD88, branch on $BA) still open - bank 6 has zero trace coverage
+(never mapped in boot/play tapes), so naming needs new tapes.

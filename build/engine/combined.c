@@ -644,6 +644,7 @@ static void b5_L8371(void);
 static void b5_L8474(void);
 static void b5_L8488(void);
 static void b5_L849F(void);
+static void b5_L84A7(void);
 static void b5_L8510(void);
 static void b5_L854E(void);
 static void b5_L8553(void);
@@ -23550,7 +23551,13 @@ nmi_poll("b5_L8868");
 static void b5_L8051(void) { __builtin_trap(); } /* no window provider */
 static void b5_L83F2(void) { __builtin_trap(); } /* no window provider */
 static void b5_L845E(void) { __builtin_trap(); } /* no window provider */
-static void b5_L84A7(void) { __builtin_trap(); } /* no window provider */
+static void __attribute__((used)) b5_L84A7(void) {
+nmi_pc = 0x84A7;
+nmi_poll("b5_L84A7");
+b5_entry_8243(); return;
+nmi_pc = 0x84AA;
+nmi_poll("b5_L84A7");
+}
 static void b5_L84FE(void) { __builtin_trap(); } /* no window provider */
 static void b5_L8513(void) { __builtin_trap(); } /* no window provider */
 static void b5_L8569(void) { __builtin_trap(); } /* no window provider */

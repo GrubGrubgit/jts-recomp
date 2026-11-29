@@ -73,12 +73,8 @@ for nm, s, r in pats:
     if l1.count(s) != 1: fail("%s count=%d" % (nm, l1.count(s)))
     l1 = l1.replace(s, r)
     print("oam_inline: %s baked" % nm)
-# --- bank7 DA4B site: resume DA5B already in vec ---
-s7 = ("stk[S] = 0xDA; S = (uint8_t)(S - 1);\nstk[S] = 0x4D; S = (uint8_t)(S - 1);\nb7_entry_C77D();\nS = (uint8_t)(S + 2);")
-r7 = ("stk[S] = 0xDA; S = (uint8_t)(S - 1);\nstk[S] = 0x4D; S = (uint8_t)(S - 1);\nb7_entry_C77D(); /* E2: resume DA5B via vec */\nreturn;")
-if l7.count(s7) != 1: fail("b7site count=%d" % l7.count(s7))
-l7 = l7.replace(s7, r7)
-print("oam_inline: b7 DA4B site baked")
+# --- bank7 C77D sites: noreturn owned by lift_bank7.py rep77 (E3) ---
+# (E2-era oam_inline b7site bake retired: identical transform, now with assert=3 sites)
 open(l1p, "w").write(l1)
 open(l7p, "w").write(l7)
 print("oam_inline: OK")

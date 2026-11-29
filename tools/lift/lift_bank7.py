@@ -13,7 +13,7 @@
 #    branch-skipped ROL $016A marked ByteTable (CB57-CB59 island) -> EXCL.
 #  - 3x inline tables after noreturn jsr C77D (pla/pla + jmp ind, proven):
 #    site1 entry_DA4B (table DA4E-DA5A execution-proven, resume DA5B),
-#    site2 (table DAA4-DAAF survey-derived, resume DAB0 = jsr entry_C8F8),
+#    site2 (table DAA1-DAB0 incl JSR bytes, resume DAB1 = jsr entry_C8F8; ROM proves JSR at DAB1),
 #    site3 entry_DB37 (table DB51-DB5D incl valid-decode and ($0F,x),
 #    resume DB5E = lda #$FC). Truncate + self-jmp (JTS bank1 pattern).
 #  - C1DB RTI: lifts as terminator (no action; BM lifted_rti precedent).
@@ -88,7 +88,7 @@ def patch_site(pos, want_entry, want_resume, resume_label):
     return i + 2
 pos = 0
 pos = patch_site(pos, "entry_DA4B", ["lda", "$FF"], "LDA5B")
-pos = patch_site(pos, "entry_DA4B", ["jsr", "entry_C8F8"], "LDAB0")
+pos = patch_site(pos, "entry_DA4B", ["jsr", "entry_C8F8"], "LDAB1")
 pos = patch_site(pos, "entry_DB37", ["lda", "#$FC"], "LDB5E")
 open(SNIP, "w").write(NL.join(lines) + NL)
 print("snip patched: 3 C77D tables neutralized")
@@ -168,4 +168,37 @@ for hi, lo in (("0xC1", "0x2F"), ("0xC2", "0x7A"), ("0xD8", "0x37"), ("0xDC", "0
          'if (!b4_rewind_enter(' + hi + ', ' + lo + ')) { stk[S] = ' + hi + '; S = (uint8_t)(S - 1); stk[S] = ' + lo + '; S = (uint8_t)(S - 1); b7_L8000(); S = (uint8_t)(S + 2); b4_rewind_leave(); }')
 open(OUT, "w").write(src)
 print("rewind post-process ok: b7_L8000 sites=4")
+def rep77(hi, lo):
+    global src
+    old = ('stk[S] = ' + hi + '; S = (uint8_t)(S - 1);' + NL + 'stk[S] = ' + lo + '; S = (uint8_t)(S - 1);' + NL + 'b7_entry_C77D();' + NL + 'S = (uint8_t)(S + 2);')
+    n = src.count(old)
+    assert n == 1, 'C77D site count %d != 1' % n
+    new = ('stk[S] = ' + hi + '; S = (uint8_t)(S - 1);' + NL + 'stk[S] = ' + lo + '; S = (uint8_t)(S - 1);' + NL + 'b7_entry_C77D(); return;')
+    src = src.replace(old, new)
+for hi, lo in (("0xDA", "0x4D"), ("0xDA", "0xA3"), ("0xDB", "0x50")):
+    rep77(hi, lo)
+print("C77D noreturn post-process ok: sites=3 (E3: tail JMP-ind never returns; keep push for PLA vector, skip pop+continuation)")
+# E4: CD36 computed-dispatch (pla/pla + jmp (L00F4)) never returns inline (C77D pattern:
+# keep push so CD36 pops it into $F4/$F5 as the table base, skip pop+continuation).
+# Table base is the JSR return-1: bank6 site base=$81DD (JSR at $81DB), bank7 site base=$C5D2 (JSR at $C5D0).
+rep7('stk[S] = 0xC5; S = (uint8_t)(S - 1);' + NL + 'stk[S] = 0xD2; S = (uint8_t)(S - 1);' + NL + 'b7_entry_CD36();' + NL + 'S = (uint8_t)(S + 2);',
+     'stk[S] = 0xC5; S = (uint8_t)(S - 1);' + NL + 'stk[S] = 0xD2; S = (uint8_t)(S - 1);' + NL + 'b7_entry_CD36(); return;')
+print("CD36 noreturn post-process ok: C5D0 site (E4)")
+# E4: C5DD target is the byte $60 (=RTS opcode: the dec-$60 operand at $C5DC doubles as RTS) -
+# both the bne-taken path and CD36 dispatch to C5DD return immediately to the JSR-site caller.
+old_lc5dd = 'static void b7_LC5DD(void) { __builtin_trap(); }'
+assert src.count(old_lc5dd) == 1, 'LC5DD stub count %d' % src.count(old_lc5dd)
+src = src.replace(old_lc5dd, NL.join(['static void __attribute__((used)) b7_LC5DD(void) {', 'nmi_pc = 0xC5DD;', 'nmi_poll("b7_LC5DD");', 'cycles += 6;', 'return;', '}']))
+print("CD36 target fill ok: b7_LC5DD (=RTS)")
+# E4: faithful CD36 body (asl/tay/iny/pla/sta/pla/sta/lda-ind/tax/iny/lda-ind/sta/stx/jmp-ind)
+# with C-switch dispatch; default traps with nmi_pc=target (trap-driven for new $0170/$B8 values).
+old_cd36 = 'static void b7_entry_CD36(void) { __builtin_trap(); }'
+assert src.count(old_cd36) == 1, 'CD36 stub count %d' % src.count(old_cd36)
+src = src.replace(old_cd36, NL.join(['static void __attribute__((used)) b7_entry_CD36(void) {', 'nmi_pc = 0xCD36;', 'nmi_poll("b7_entry_CD36");', 'P = (uint8_t)((P & 0x7C) | ((A & 0x80) ? 1 : 0)); A = (uint8_t)(A << 1); setZN(A);', 'cycles += 2;', 'nmi_pc = 0xCD37;', 'nmi_poll("b7_entry_CD36");', 'Y = A; setZN(Y);', 'cycles += 2;', 'nmi_pc = 0xCD38;', 'nmi_poll("b7_entry_CD36");', 'Y = (uint8_t)(Y + 1); setZN(Y);', 'cycles += 2;', 'nmi_pc = 0xCD39;', 'nmi_poll("b7_entry_CD36");', 'S = (uint8_t)(S + 1); A = stk[S]; setZN(A);', 'cycles += 4;', 'nmi_pc = 0xCD3A;', 'nmi_poll("b7_entry_CD36");', 'WR(0xF4, A);', 'cycles += 3;', 'nmi_pc = 0xCD3C;', 'nmi_poll("b7_entry_CD36");', 'S = (uint8_t)(S + 1); A = stk[S]; setZN(A);', 'cycles += 4;', 'nmi_pc = 0xCD3D;', 'nmi_poll("b7_entry_CD36");', 'WR(0xF5, A);', 'cycles += 3;', 'nmi_pc = 0xCD3F;', 'nmi_poll("b7_entry_CD36");', '{ _cycpp = (uint16_t)(RD(0xF4) | ((uint16_t)RD((uint16_t)(((0xF4) + 1) & 0xFF)) << 8)); }', 'A = RD((uint16_t)(_cycpp + Y)); setZN(A);', 'cycles += 5 + ((((_cycpp + Y) & 0xFF00) != (_cycpp & 0xFF00)) ? 1 : 0);', 'nmi_pc = 0xCD41;', 'nmi_poll("b7_entry_CD36");', 'X = A; setZN(X);', 'cycles += 2;', 'nmi_pc = 0xCD42;', 'nmi_poll("b7_entry_CD36");', 'Y = (uint8_t)(Y + 1); setZN(Y);', 'cycles += 2;', 'nmi_pc = 0xCD43;', 'nmi_poll("b7_entry_CD36");', '{ _cycpp = (uint16_t)(RD(0xF4) | ((uint16_t)RD((uint16_t)(((0xF4) + 1) & 0xFF)) << 8)); }', 'A = RD((uint16_t)(_cycpp + Y)); setZN(A);', 'cycles += 5 + ((((_cycpp + Y) & 0xFF00) != (_cycpp & 0xFF00)) ? 1 : 0);', 'nmi_pc = 0xCD45;', 'nmi_poll("b7_entry_CD36");', 'WR(0xF5, A);', 'cycles += 3;', 'nmi_pc = 0xCD47;', 'nmi_poll("b7_entry_CD36");', 'WR(0xF4, X);', 'cycles += 3;', 'nmi_pc = 0xCD49;', 'nmi_poll("b7_entry_CD36");', '{ uint16_t _t = (uint16_t)(RD(0xF4) | ((uint16_t)RD(0xF5) << 8)); cycles += 5;', 'switch (_t) {', 'case 0xC5DD: b7_LC5DD(); return;', 'case 0x844E: b7_L844E(); return;', 'default: nmi_pc = _t; __builtin_trap(); } }', '}']))
+src = src.replace("static void __attribute__((used)) b7_entry_CD36(void) {", "static void b7_L844E(void);" + chr(10) + "static void __attribute__((used)) b7_entry_CD36(void) {", 1)
+src += chr(10) + "static void b7_L844E(void) { __builtin_trap(); }" + chr(10)
+print("CD36 win-link ok: b7_L844E decl+stub (link rewrites to win_844E)")
+print("CD36 dispatch fill ok: b7_entry_CD36 manual (targets C5DD/844E)")
+
+open(OUT, "w").write(src)
 sys.exit(r2.returncode)

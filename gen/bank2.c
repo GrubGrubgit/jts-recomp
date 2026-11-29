@@ -1,4 +1,8 @@
 #include "runtime.h"
+static void b2_L902B(void);
+static void b2_L902E(void);
+static void b2_L903D(void);
+static void b2_L903E(void);
 static void b2_L906C(void);
 static void b2_L906E(void);
 static void b2_L9085(void);
@@ -12,8 +16,196 @@ static void b2_L90C2(void);
 static void b2_L90CF(void);
 static void b2_L90EA(void);
 static void b2_L90EC(void);
+static void b2_entry_9000(void);
 static void b2_entry_9052(void);
 static void b2_entry_90C0(void);
+static void __attribute__((used)) b2_entry_9000(void) {
+nmi_pc = 0x9000;
+nmi_poll("b2_entry_9000");
+A = RD(0x30); setZN(A);
+cycles += 3;
+nmi_pc = 0x9002;
+nmi_poll("b2_entry_9000");
+WR(0x00, A);
+cycles += 3;
+nmi_pc = 0x9004;
+nmi_poll("b2_entry_9000");
+A = RD(0x32); setZN(A);
+cycles += 3;
+nmi_pc = 0x9006;
+nmi_poll("b2_entry_9000");
+WR(0x02, A);
+cycles += 3;
+nmi_pc = 0x9008;
+nmi_poll("b2_entry_9000");
+A = RD(0x34); setZN(A);
+cycles += 3;
+nmi_pc = 0x900A;
+nmi_poll("b2_entry_9000");
+cycles += 2;
+if (((P & 0x02))) { cycles += 1; b2_L902E(); return; }
+nmi_pc = 0x900C;
+nmi_poll("b2_entry_9000");
+A = RD(0x30); setZN(A);
+cycles += 3;
+nmi_pc = 0x900E;
+nmi_poll("b2_entry_9000");
+{ uint8_t _m = 0x01; A = (uint8_t)(A & _m); setZN(A); }
+cycles += 2;
+nmi_pc = 0x9010;
+nmi_poll("b2_entry_9000");
+WR(0x01, A);
+cycles += 3;
+nmi_pc = 0x9012;
+nmi_poll("b2_entry_9000");
+{ uint8_t _m = RD(0x0174); A = (uint8_t)(A ^ _m); setZN(A); }
+cycles += 4;
+nmi_pc = 0x9015;
+nmi_poll("b2_entry_9000");
+cycles += 2;
+if (((P & 0x02))) { cycles += 1; b2_L902E(); return; }
+nmi_pc = 0x9017;
+nmi_poll("b2_entry_9000");
+A = RD(0x01); setZN(A);
+cycles += 3;
+nmi_pc = 0x9019;
+nmi_poll("b2_entry_9000");
+WR(0x0174, A);
+cycles += 4;
+nmi_pc = 0x901C;
+nmi_poll("b2_entry_9000");
+A = 0x00; setZN(A);
+cycles += 2;
+nmi_pc = 0x901E;
+nmi_poll("b2_entry_9000");
+WR(0x0C, A);
+cycles += 3;
+nmi_pc = 0x9020;
+nmi_poll("b2_entry_9000");
+A = RD(0x34); setZN(A);
+cycles += 3;
+nmi_pc = 0x9022;
+nmi_poll("b2_entry_9000");
+cycles += 2;
+if (((P & 0x80))) { cycles += 1; b2_L902B(); return; }
+nmi_pc = 0x9024;
+nmi_poll("b2_entry_9000");
+A = RD(0x00); setZN(A);
+cycles += 3;
+nmi_pc = 0x9026;
+nmi_poll("b2_entry_9000");
+P = (uint8_t)(P & 0xFE);
+cycles += 2;
+nmi_pc = 0x9027;
+nmi_poll("b2_entry_9000");
+{ uint8_t _m = 0x10; uint16_t _r = (uint16_t)A + _m + (P & 1); uint8_t _R = (uint8_t)_r; P = (uint8_t)((P & 0x3C) | (_R == 0 ? 0x02 : 0) | (_R & 0x80) | ((_r & 0x100) ? 0x01 : 0) | ((((A ^ _R) & (_m ^ _R)) & 0x80) ? 0x40 : 0)); A = _R; }
+cycles += 2;
+nmi_pc = 0x9029;
+nmi_poll("b2_entry_9000");
+WR(0x00, A);
+cycles += 3;
+nmi_pc = 0x902B;
+nmi_poll("b2_entry_9000");
+b2_L902B();
+return;
+}
+static void __attribute__((used)) b2_L902B(void) {
+nmi_pc = 0x902B;
+nmi_poll("b2_L902B");
+nmi_poll("b2_L902B");
+cycles += 3;
+b2_entry_9052(); return;
+nmi_pc = 0x902E;
+nmi_poll("b2_L902B");
+}
+static void __attribute__((used)) b2_L902E(void) {
+nmi_pc = 0x902E;
+nmi_poll("b2_L902E");
+A = RD(0x35); setZN(A);
+cycles += 3;
+nmi_pc = 0x9030;
+nmi_poll("b2_L902E");
+cycles += 2;
+if (((P & 0x02))) { cycles += 1; b2_L903D(); return; }
+nmi_pc = 0x9032;
+nmi_poll("b2_L902E");
+A = RD(0x32); setZN(A);
+cycles += 3;
+nmi_pc = 0x9034;
+nmi_poll("b2_L902E");
+{ uint8_t _m = 0x01; A = (uint8_t)(A & _m); setZN(A); }
+cycles += 2;
+nmi_pc = 0x9036;
+nmi_poll("b2_L902E");
+WR(0x01, A);
+cycles += 3;
+nmi_pc = 0x9038;
+nmi_poll("b2_L902E");
+{ uint8_t _m = RD(0x0175); A = (uint8_t)(A ^ _m); setZN(A); }
+cycles += 4;
+nmi_pc = 0x903B;
+nmi_poll("b2_L902E");
+cycles += 2;
+if ((!(P & 0x02))) { cycles += 1; b2_L903E(); return; }
+nmi_pc = 0x903D;
+nmi_poll("b2_L902E");
+b2_L903D();
+return;
+}
+static void __attribute__((used)) b2_L903D(void) {
+nmi_pc = 0x903D;
+nmi_poll("b2_L903D");
+cycles += 6;
+return;
+nmi_pc = 0x903E;
+nmi_poll("b2_L903D");
+}
+static void __attribute__((used)) b2_L903E(void) {
+nmi_pc = 0x903E;
+nmi_poll("b2_L903E");
+A = RD(0x01); setZN(A);
+cycles += 3;
+nmi_pc = 0x9040;
+nmi_poll("b2_L903E");
+WR(0x0175, A);
+cycles += 4;
+nmi_pc = 0x9043;
+nmi_poll("b2_L903E");
+A = 0xFF; setZN(A);
+cycles += 2;
+nmi_pc = 0x9045;
+nmi_poll("b2_L903E");
+WR(0x0C, A);
+cycles += 3;
+nmi_pc = 0x9047;
+nmi_poll("b2_L903E");
+A = RD(0x35); setZN(A);
+cycles += 3;
+nmi_pc = 0x9049;
+nmi_poll("b2_L903E");
+cycles += 2;
+if (((P & 0x80))) { cycles += 1; b2_entry_9052(); return; }
+nmi_pc = 0x904B;
+nmi_poll("b2_L903E");
+A = RD(0x02); setZN(A);
+cycles += 3;
+nmi_pc = 0x904D;
+nmi_poll("b2_L903E");
+P = (uint8_t)(P & 0xFE);
+cycles += 2;
+nmi_pc = 0x904E;
+nmi_poll("b2_L903E");
+{ uint8_t _m = 0x10; uint16_t _r = (uint16_t)A + _m + (P & 1); uint8_t _R = (uint8_t)_r; P = (uint8_t)((P & 0x3C) | (_R == 0 ? 0x02 : 0) | (_R & 0x80) | ((_r & 0x100) ? 0x01 : 0) | ((((A ^ _R) & (_m ^ _R)) & 0x80) ? 0x40 : 0)); A = _R; }
+cycles += 2;
+nmi_pc = 0x9050;
+nmi_poll("b2_L903E");
+WR(0x02, A);
+cycles += 3;
+nmi_pc = 0x9052;
+nmi_poll("b2_L903E");
+b2_entry_9052();
+return;
+}
 static void __attribute__((used)) b2_entry_9052(void) {
 nmi_pc = 0x9052;
 nmi_poll("b2_entry_9052");

@@ -4,7 +4,7 @@ BASE = "/data/data/com.termux/files/home/storage/AiAgent/def7cmrvqe"
 JTS = BASE + "/jts-recomp"
 ENG = JTS + "/build/engine"
 SNIPS = [(ENG+"/.b1_tmp.snip",1),(ENG+"/bank2.c.snip",2),(JTS+"/tools/lift/build/jts_b4.snip",4),(ENG+"/.b5_tmp.snip",5),(ENG+"/bank6.snip",6),(ENG+"/.b7_tmp.snip",7)]
-NORETURN = {"LC77D","LC7C0","LCD36"}
+NORETURN = {"LC77D","LC7C0"}  # E4: LCD36 live (bank6 L81D9 + bank7 C5C4 sites); link forwards b6_LCD36 to real b7_entry_CD36
 def labaddr(nm):
     t = nm[6:] if nm.startswith("entry_") else nm[1:]
     return int(t,16)

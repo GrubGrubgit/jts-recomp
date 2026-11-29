@@ -102,4 +102,16 @@ r2 = subprocess.run(["python3", LIFT + "/lift.py", SNIP, OUT,
     "b6", el, ",".join(stubs)], capture_output=True, text=True)
 print(r2.stdout[-300:])
 print(r2.stderr[-2000:])
+assert r2.returncode == 0, "bank6 lift failed"
+NL6 = chr(10)
+src6 = open(OUT).read()
+old6 = ('stk[S] = 0x81; S = (uint8_t)(S - 1);' + NL6 + 'stk[S] = 0xDD; S = (uint8_t)(S - 1);' + NL6 + 'b6_LCD36();' + NL6 + 'S = (uint8_t)(S + 2);')
+assert src6.count(old6) == 1, 'b6 CD36 site count %d != 1' % src6.count(old6)
+src6 = src6.replace(old6, 'stk[S] = 0x81; S = (uint8_t)(S - 1);' + NL6 + 'stk[S] = 0xDD; S = (uint8_t)(S - 1);' + NL6 + 'b6_LCD36(); return;')
+old_stub6 = "static void b6_LCD36(void) { __builtin_trap(); }"
+assert src6.count(old_stub6) == 1, "b6 LCD36 stub count %d" % src6.count(old_stub6)
+src6 = src6.replace(old_stub6, "static void b6_LCD36(void)" + NL6 + "{ b7_entry_CD36(); }")
+print("CD36 forward ok: b6_LCD36 -> b7_entry_CD36 (two-line def passes link stub-rewrite through; b7 decl comes from combined top decls)")
+open(OUT, "w").write(src6)
+print("CD36 noreturn post-process ok: b6 L81D9 site (E4: JSR LCD36 pops return into $F4/$F5, dispatches via table, never returns inline; link auto-forwards b6_LCD36 to real b7_entry_CD36)")
 sys.exit(r2.returncode)

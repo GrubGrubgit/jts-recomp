@@ -856,6 +856,7 @@ cycles += 4;
 nmi_pc = 0x806A;
 nmi_poll("b4_entry_8054");
 S = X;
+b4_rewind_armed = 1;
 cycles += 2;
 nmi_pc = 0x806B;
 nmi_poll("b4_entry_8054");
@@ -3019,6 +3020,7 @@ nmi_pc = 0x8324;
 if ((!(P & 0x02))) { cycles += 1; nmi_poll("b4_L8324"); goto b4_L8324_top; }
 nmi_pc = 0x8328;
 nmi_poll("b4_L8324");
+if (b4_rewind_armed && !in_nmi) { unsigned _p = (unsigned)(((unsigned)stk[S+2] << 8) | (unsigned)stk[S+1]); unsigned _t = (_p + 1) & 0xFFFF; S = (uint8_t)(S + 2); b4_rewind_armed = 0; if (b4_rewind_depth > 0) { if (_t == ((b4_rewind_ret[b4_rewind_depth-1] + 1) & 0xFFFF)) { b4_rewind_depth--; longjmp(b4_rewind_jb[b4_rewind_depth], 1); } else { fprintf(stderr, "REWIND-MISMATCH depth=%d target=%04X want=%04X", b4_rewind_depth, _t, (b4_rewind_ret[b4_rewind_depth-1] + 1) & 0xFFFF); fputc(10, stderr); } } }
 cycles += 6;
 return;
 nmi_pc = 0x8329;

@@ -148,3 +148,29 @@ headers point at $51xx - inside BM's documented $0500-5FF level-data
 staging range (same-buffer hypothesis, open). (e) CORRECTION: sound
 tables are not fully per-game - BM bank5 +$03EE == FQ bank3 +$06C3
 (one shared period table; drivers otherwise diverged).
+
+## 13. Gameplay divergence: 8054 stack-rewind (TXS/PLA/JMP) vs static C-stack (2026-11-29)
+
+Post-2nd-Start the engine forked at wall460 (tracer fr459): tracer did
+RTS(8328)->DC52, DC54 JSR C6ED (A=D4), MMC bank 2, DC59 JSR C8BB (bank2
+wait-spin); engine instead entered b4 80EE->L80F1->8106 loop and never
+returned through DC52. Root cause is faithful-code/divergent-control-flow:
+b4 8054 tail does X=0601, TXS (discard bank4 chain), 4xPLA stash to
+FC-FF (S F5->F9), JMP 8308. The spin-exit RTS then pulls a FOSSIL return
+(stale stack slots FA/FB, verified pull=51DC->DC52 on both sides) and
+continues in bank7 - abandoning the bank4 C-chain. The static recomp
+cannot abandon: it C-unwinds into the dead chain (L8128 PLA epilogue,
+80D9 loop, 8157/83EB, 80EE/L80F1) and executes phantom walls.
+Fix (E2, same family as FQ b5_unwind/b6_tailchain but cross-bank):
+runtime.h gains setjmp-based b4_rewind (armed at 8054 TXS; at L8324
+spin-exit, when armed, on main thread, and pulled target == live
+b7_L8000 site resume, S+=2 to model the pull then longjmp to that
+site continuation, skipping its push/call/S+=2). All 4 b7_L8000 window
+sites wrapped (lift_bank7.py post-process, count 4); arm+fire in new
+lift_bank4.py driver (reproduces gen/bank4.c byte-identically before the
+2-line post-process; asserts 1+1). Verified: zero REWIND-MISMATCH on
+all runs; E1 pristine-vs-fixed 1800w byte-identical; production eng_run
+E1 traps=0; fork tape VRAM 0 diffs walls 460-471 vs tracer (was
+sustained whole-VRAM divergence from 475); fixed engine (0000)=8827
+matches tracer (pristine had trash A0DA). Next: wall476 trap on new
+C7BD-thread vector DAB1 (tracer-confirmed same event, frame 473).

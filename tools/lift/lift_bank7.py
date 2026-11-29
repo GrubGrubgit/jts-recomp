@@ -156,4 +156,16 @@ r2 = subprocess.run(["python3", LIFT + "/lift.py", SNIP, OUT,
     capture_output=True, text=True)
 print(r2.stdout[-300:])
 print(r2.stderr[-2000:])
+assert r2.returncode == 0, "lift failed"
+src = open(OUT).read()
+def rep7(old, new, expect=1):
+    global src
+    n = src.count(old)
+    assert n == expect, "count %d != %d for %r" % (n, expect, old[:70])
+    src = src.replace(old, new)
+for hi, lo in (("0xC1", "0x2F"), ("0xC2", "0x7A"), ("0xD8", "0x37"), ("0xDC", "0x51")):
+    rep7('stk[S] = ' + hi + '; S = (uint8_t)(S - 1);' + NL + 'stk[S] = ' + lo + '; S = (uint8_t)(S - 1);' + NL + 'b7_L8000();' + NL + 'S = (uint8_t)(S + 2);',
+         'if (!b4_rewind_enter(' + hi + ', ' + lo + ')) { stk[S] = ' + hi + '; S = (uint8_t)(S - 1); stk[S] = ' + lo + '; S = (uint8_t)(S - 1); b7_L8000(); S = (uint8_t)(S + 2); b4_rewind_leave(); }')
+open(OUT, "w").write(src)
+print("rewind post-process ok: b7_L8000 sites=4")
 sys.exit(r2.returncode)

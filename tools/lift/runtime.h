@@ -51,6 +51,23 @@ uint8_t reg2001;
 uint8_t ppu_openbus;
 uint8_t pad_latch1, pad_latch2;
 static int trim_L6CD = 0;
+#include <setjmp.h>
+static jmp_buf b4_rewind_jb[4];
+static int b4_rewind_depth = 0;
+static int b4_rewind_armed = 0;
+static unsigned b4_rewind_ret[4];
+static int b4_rewind_enter(unsigned hi, unsigned lo) {
+    if (b4_rewind_depth >= 4) return 0;
+    if (setjmp(b4_rewind_jb[b4_rewind_depth]) == 0) {
+        b4_rewind_ret[b4_rewind_depth] = ((hi << 8) | lo) & 0xFFFF;
+        b4_rewind_depth++;
+        return 0;
+    }
+    return 1;
+}
+static void b4_rewind_leave(void) {
+    if (b4_rewind_depth > 0) b4_rewind_depth--;
+}
 static int trim_8C00 = 0;
 
 static inline void setZN(uint8_t v) {

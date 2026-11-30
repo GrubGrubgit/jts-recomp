@@ -21124,6 +21124,7 @@ nmi_poll("b7_LC5DD");
 cycles += 6;
 return;
 }
+static void b7_L84C0(void);
 static void b7_L844E(void);
 static void __attribute__((used)) b7_entry_CD36(void) {
 nmi_pc = 0xCD36;
@@ -21186,6 +21187,7 @@ nmi_poll("b7_entry_CD36");
 switch (_t) {
 case 0xC5DD: b7_LC5DD(); return;
 case 0x844E: b7_L844E(); return;
+case 0x84C0: b7_L84C0(); return;
 default: nmi_pc = _t; __builtin_trap(); } }
 }
 static void __attribute__((used)) b7_entry_808B(void) {
@@ -21669,3 +21671,5 @@ default: __builtin_trap();
 }
 
 static void b7_L844E(void) { __builtin_trap(); }
+
+static void b7_L84C0(void) { __builtin_trap(); }

@@ -12,6 +12,8 @@ static void b1_L8647(void);
 static void b1_L865F(void);
 static void b1_L866A(void);
 static void b1_L8675(void);
+static void b1_L960B(void);
+static void b1_L962C(void);
 static void b1_L9650(void);
 static void b1_L9651(void);
 static void b1_L9657(void);
@@ -43,6 +45,14 @@ static void b1_L97C6(void);
 static void b1_L97D1(void);
 static void b1_L97D7(void);
 static void b1_L97DE(void);
+static void b1_L9876(void);
+static void b1_L9880(void);
+static void b1_L9885(void);
+static void b1_L988D(void);
+static void b1_L9894(void);
+static void b1_L989E(void);
+static void b1_L98A3(void);
+static void b1_L98AB(void);
 static void b1_L98C1(void);
 static void b1_L9914(void);
 static void b1_L992B(void);
@@ -72,6 +82,10 @@ static void b1_LA127(void);
 static void b1_LA13C(void);
 static void b1_LA149(void);
 static void b1_LA16F(void);
+static void b1_LA181(void);
+static void b1_LA185(void);
+static void b1_LA18F(void);
+static void b1_LA195(void);
 static void b1_LA1A0(void);
 static void b1_LA1A8(void);
 static void b1_LA1BA(void);
@@ -123,6 +137,7 @@ static void b1_entry_85C1(void);
 static void b1_entry_864D(void);
 static void b1_entry_8660(void);
 static void b1_entry_866B(void);
+static void b1_entry_9600(void);
 static void b1_entry_9644(void);
 static void b1_entry_967B(void);
 static void b1_entry_969A(void);
@@ -131,6 +146,7 @@ static void b1_entry_978F(void);
 static void b1_entry_97A6(void);
 static void b1_entry_97DF(void);
 static void b1_entry_97E5(void);
+static void b1_entry_986C(void);
 static void b1_entry_98B6(void);
 static void b1_entry_98F0(void);
 static void b1_entry_9966(void);
@@ -152,6 +168,7 @@ static void b1_entry_A141(void);
 static void b1_entry_A151(void);
 static void b1_entry_A15E(void);
 static void b1_entry_A16B(void);
+static void b1_entry_A179(void);
 static void b1_entry_B300(void);
 static void b1_entry_B32A(void);
 static void b1_entry_B339(void);
@@ -799,6 +816,9 @@ static void b6_L8435(void);
 static void b6_L843E(void);
 static void b6_L8443(void);
 static void b6_L847F(void);
+static void b6_L84C9(void);
+static void b6_L84E8(void);
+static void b6_L8517(void);
 static void b6_L8632(void);
 static void b6_L8659(void);
 static void b6_L866F(void);
@@ -847,6 +867,9 @@ static void b6_L8A96(void);
 static void b6_L8AF4(void);
 static void b6_L8B07(void);
 static void b6_L8B0A(void);
+static void b6_L8E2F(void);
+static void b6_L8E33(void);
+static void b6_L8E36(void);
 static void b6_L8E51(void);
 static void b6_L8E65(void);
 static void b6_L8E8D(void);
@@ -1038,6 +1061,7 @@ static void b6_entry_8304(void);
 static void b6_entry_83CF(void);
 static void b6_entry_8426(void);
 static void b6_entry_844E(void);
+static void b6_entry_84C0(void);
 static void b6_entry_865B(void);
 static void b6_entry_8689(void);
 static void b6_entry_868E(void);
@@ -1064,6 +1088,7 @@ static void b6_entry_89BF(void);
 static void b6_entry_8A6F(void);
 static void b6_entry_8AE9(void);
 static void b6_entry_8D4E(void);
+static void b6_entry_8E20(void);
 static void b6_entry_8E39(void);
 static void b6_entry_8E7B(void);
 static void b6_entry_8F5B(void);
@@ -1708,6 +1733,7 @@ static void win_816E(void);
 static void win_82BA(void);
 static void win_844E(void);
 static void win_849E(void);
+static void win_84C0(void);
 static void win_84DA(void);
 static void win_85BD(void);
 static void win_8688(void);
@@ -1715,6 +1741,7 @@ static void win_87BA(void);
 static void win_885D(void);
 static void win_9000(void);
 static void win_91CE(void);
+static void win_9600(void);
 static void win_9DEA(void);
 static void win_A104(void);
 static void win_A58D(void);
@@ -1796,6 +1823,11 @@ static void b1_LA127(void);
 static void b1_LA13C(void);
 static void b1_LA149(void);
 static void b1_LA16F(void);
+static void b1_entry_A179(void);
+static void b1_LA181(void);
+static void b1_LA185(void);
+static void b1_LA18F(void);
+static void b1_LA195(void);
 static void b1_LA1A0(void);
 static void b1_LA1A8(void);
 static void b1_LA1BA(void);
@@ -1847,6 +1879,9 @@ static void b1_entry_85C1(void);
 static void b1_entry_864D(void);
 static void b1_entry_8660(void);
 static void b1_entry_866B(void);
+static void b1_entry_9600(void);
+static void b1_L960B(void);
+static void b1_L962C(void);
 static void b1_entry_9644(void);
 static void b1_entry_967B(void);
 static void b1_entry_969A(void);
@@ -1855,6 +1890,15 @@ static void b1_entry_978F(void);
 static void b1_entry_97A6(void);
 static void b1_entry_97DF(void);
 static void b1_entry_97E5(void);
+static void b1_entry_986C(void);
+static void b1_L9876(void);
+static void b1_L9880(void);
+static void b1_L9885(void);
+static void b1_L988D(void);
+static void b1_L9894(void);
+static void b1_L989E(void);
+static void b1_L98A3(void);
+static void b1_L98AB(void);
 static void b1_entry_98B6(void);
 static void b1_entry_98F0(void);
 static void b1_entry_9966(void);
@@ -2863,6 +2907,199 @@ cycles += 6;
 return;
 nmi_pc = 0x8677;
 nmi_poll("b1_L8675");
+}
+static void __attribute__((used)) b1_entry_9600(void) {
+nmi_pc = 0x9600;
+nmi_poll("b1_entry_9600");
+nmi_poll("b1_entry_9600");
+cycles += 6;
+stk[S] = 0x96; S = (uint8_t)(S - 1);
+stk[S] = 0x02; S = (uint8_t)(S - 1);
+b1_entry_9DDF();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x9603;
+nmi_poll("b1_entry_9600");
+nmi_pc = 0x9603;
+nmi_poll("b1_entry_9600");
+nmi_poll("b1_entry_9600");
+cycles += 6;
+stk[S] = 0x96; S = (uint8_t)(S - 1);
+stk[S] = 0x05; S = (uint8_t)(S - 1);
+b1_entry_9E40();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x9606;
+nmi_poll("b1_entry_9600");
+A = RD(0xB8); setZN(A);
+cycles += 3;
+nmi_pc = 0x9608;
+nmi_poll("b1_entry_9600");
+WR(0x0607, A);
+cycles += 4;
+b1_L960B(); return;
+}
+static void __attribute__((used)) b1_L960B(void) {
+b1_L960B_top:;
+nmi_pc = 0x960B;
+nmi_poll("b1_L960B");
+nmi_poll("b1_L960B");
+cycles += 6;
+stk[S] = 0x96; S = (uint8_t)(S - 1);
+stk[S] = 0x0E; S = (uint8_t)(S - 1);
+b1_entry_A138();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x960E;
+nmi_poll("b1_L960B");
+nmi_pc = 0x960E;
+nmi_poll("b1_L960B");
+nmi_poll("b1_L960B");
+cycles += 6;
+stk[S] = 0x96; S = (uint8_t)(S - 1);
+stk[S] = 0x11; S = (uint8_t)(S - 1);
+b1_entry_9644();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x9611;
+nmi_poll("b1_L960B");
+nmi_pc = 0x9611;
+nmi_poll("b1_L960B");
+nmi_poll("b1_L960B");
+cycles += 6;
+stk[S] = 0x96; S = (uint8_t)(S - 1);
+stk[S] = 0x14; S = (uint8_t)(S - 1);
+b1_entry_9711();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x9614;
+nmi_poll("b1_L960B");
+nmi_pc = 0x9614;
+nmi_poll("b1_L960B");
+nmi_poll("b1_L960B");
+cycles += 6;
+stk[S] = 0x96; S = (uint8_t)(S - 1);
+stk[S] = 0x17; S = (uint8_t)(S - 1);
+b1_entry_97DF();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x9617;
+nmi_poll("b1_L960B");
+nmi_pc = 0x9617;
+nmi_poll("b1_L960B");
+nmi_poll("b1_L960B");
+cycles += 6;
+stk[S] = 0x96; S = (uint8_t)(S - 1);
+stk[S] = 0x1A; S = (uint8_t)(S - 1);
+b1_entry_98B6();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x961A;
+nmi_poll("b1_L960B");
+nmi_pc = 0x961A;
+nmi_poll("b1_L960B");
+nmi_poll("b1_L960B");
+cycles += 6;
+stk[S] = 0x96; S = (uint8_t)(S - 1);
+stk[S] = 0x1D; S = (uint8_t)(S - 1);
+b1_entry_969A();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x961D;
+nmi_poll("b1_L960B");
+nmi_pc = 0x961D;
+nmi_poll("b1_L960B");
+nmi_poll("b1_L960B");
+cycles += 6;
+stk[S] = 0x96; S = (uint8_t)(S - 1);
+stk[S] = 0x20; S = (uint8_t)(S - 1);
+b1_entry_986C();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x9620;
+nmi_poll("b1_L960B");
+nmi_pc = 0x9620;
+nmi_poll("b1_L960B");
+A = 0x00; setZN(A);
+cycles += 2;
+nmi_pc = 0x9622;
+nmi_poll("b1_L960B");
+WR(0x0602, A);
+cycles += 4;
+nmi_pc = 0x9625;
+nmi_poll("b1_L960B");
+nmi_poll("b1_L960B");
+cycles += 6;
+stk[S] = 0x96; S = (uint8_t)(S - 1);
+stk[S] = 0x28; S = (uint8_t)(S - 1);
+b1_entry_A12E();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x9628;
+nmi_poll("b1_L960B");
+nmi_pc = 0x9628;
+nmi_poll("b1_L960B");
+{ uint8_t _m = 0x10; A = (uint8_t)(A & _m); setZN(A); }
+cycles += 2;
+nmi_pc = 0x962A;
+nmi_poll("b1_L960B");
+cycles += 2;
+nmi_pc = 0x960B;
+if (((P & 0x02))) { cycles += 1; nmi_poll("b1_L960B"); goto b1_L960B_top; }
+nmi_pc = 0x962C;
+nmi_poll("b1_L960B");
+b1_L962C(); return;
+}
+static void __attribute__((used)) b1_L962C(void) {
+nmi_pc = 0x962C;
+nmi_poll("b1_L962C");
+A = RD(0xB8); setZN(A);
+cycles += 3;
+nmi_pc = 0x962E;
+nmi_poll("b1_L962C");
+WR(0xD5, A);
+cycles += 3;
+nmi_pc = 0x9630;
+nmi_poll("b1_L962C");
+A = 0xFF; setZN(A);
+cycles += 2;
+nmi_pc = 0x9632;
+nmi_poll("b1_L962C");
+WR(0xD6, A);
+cycles += 3;
+nmi_pc = 0x9634;
+nmi_poll("b1_L962C");
+A = 0x02; setZN(A);
+cycles += 2;
+nmi_pc = 0x9636;
+nmi_poll("b1_L962C");
+nmi_poll("b1_L962C");
+cycles += 6;
+stk[S] = 0xA1; S = (uint8_t)(S - 1);
+stk[S] = 0x39; S = (uint8_t)(S - 1);
+b1_entry_A179();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x9639;
+nmi_poll("b1_L962C");
+nmi_pc = 0x9639;
+nmi_poll("b1_L962C");
+nmi_poll("b1_L962C");
+cycles += 6;
+stk[S] = 0xA1; S = (uint8_t)(S - 1);
+stk[S] = 0x3C; S = (uint8_t)(S - 1);
+b1_entry_A15E();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x963C;
+nmi_poll("b1_L962C");
+nmi_pc = 0x963C;
+nmi_poll("b1_L962C");
+A = 0xFC; setZN(A);
+cycles += 2;
+nmi_pc = 0x963E;
+nmi_poll("b1_L962C");
+nmi_poll("b1_L962C");
+cycles += 6;
+stk[S] = 0xA1; S = (uint8_t)(S - 1);
+stk[S] = 0x41; S = (uint8_t)(S - 1);
+b1_entry_A0EA();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x9641;
+nmi_poll("b1_L962C");
+nmi_poll("b1_L962C");
+cycles += 3;
+b1_entry_A151(); return;
+nmi_pc = 0x9644;
+nmi_poll("b1_L962C");
 }
 static void __attribute__((used)) b1_entry_9644(void) {
 nmi_pc = 0x9644;
@@ -3959,6 +4196,138 @@ cycles += 3;
 b1_entry_A0AE(); return;
 nmi_pc = 0x9800;
 nmi_poll("b1_entry_97E5");
+}
+static void __attribute__((used)) b1_entry_986C(void) {
+nmi_pc = 0x986C;
+nmi_poll("b1_entry_986C");
+{ uint8_t _v = (uint8_t)(RD(0x0610) + 1); WR(0x0610, _v); setZN(_v); }
+cycles += 6;
+nmi_pc = 0x986F;
+nmi_poll("b1_entry_986C");
+A = RD(0x0610); setZN(A);
+cycles += 4;
+nmi_pc = 0x9872;
+nmi_poll("b1_entry_986C");
+{ uint8_t _m = 0x01; A = (uint8_t)(A & _m); setZN(A); }
+cycles += 2;
+nmi_pc = 0x9874;
+nmi_poll("b1_entry_986C");
+cycles += 2;
+if ((!(P & 0x02))) { cycles += 1; b1_L988D(); return; }
+b1_L9876(); return;
+}
+static void __attribute__((used)) b1_L9876(void) {
+nmi_pc = 0x9876;
+nmi_poll("b1_L9876");
+{ uint8_t _v = (uint8_t)(RD(0x0611) + 1); WR(0x0611, _v); setZN(_v); }
+cycles += 6;
+nmi_pc = 0x9879;
+nmi_poll("b1_L9876");
+X = RD(0x0611); setZN(X);
+cycles += 4;
+nmi_pc = 0x987C;
+nmi_poll("b1_L9876");
+{ uint8_t _m = 0x06; uint8_t _r = (uint8_t)(X - _m); P = (uint8_t)((P & 0x7C) | (X >= _m ? 1 : 0) | (_r == 0 ? 2 : 0) | (_r & 0x80)); }
+cycles += 2;
+nmi_pc = 0x987E;
+nmi_poll("b1_L9876");
+cycles += 2;
+if ((!(P & 0x02))) { cycles += 1; b1_L9885(); return; }
+b1_L9880(); return;
+}
+static void __attribute__((used)) b1_L9880(void) {
+nmi_pc = 0x9880;
+nmi_poll("b1_L9880");
+X = 0x00; setZN(X);
+cycles += 2;
+nmi_pc = 0x9882;
+nmi_poll("b1_L9880");
+WR(0x0611, X);
+cycles += 4;
+b1_L9885(); return;
+}
+static void __attribute__((used)) b1_L9885(void) {
+nmi_pc = 0x9885;
+nmi_poll("b1_L9885");
+A = RD((uint16_t)(0x98AC + X)); setZN(A);
+cycles += 4 + ((((0x98AC + X) & 0xFF00) != 0x9800) ? 1 : 0);
+nmi_pc = 0x9888;
+nmi_poll("b1_L9885");
+WR(0x0189, A);
+cycles += 4;
+nmi_pc = 0x988B;
+nmi_poll("b1_L9885");
+WR(0xF0, A);
+cycles += 3;
+b1_L988D(); return;
+}
+static void __attribute__((used)) b1_L988D(void) {
+nmi_pc = 0x988D;
+nmi_poll("b1_L988D");
+A = RD(0x0610); setZN(A);
+cycles += 4;
+nmi_pc = 0x9890;
+nmi_poll("b1_L988D");
+{ uint8_t _m = 0x07; A = (uint8_t)(A & _m); setZN(A); }
+cycles += 2;
+nmi_pc = 0x9892;
+nmi_poll("b1_L988D");
+cycles += 2;
+if ((!(P & 0x02))) { cycles += 1; b1_L98AB(); return; }
+b1_L9894(); return;
+}
+static void __attribute__((used)) b1_L9894(void) {
+nmi_pc = 0x9894;
+nmi_poll("b1_L9894");
+{ uint8_t _v = (uint8_t)(RD(0x0612) + 1); WR(0x0612, _v); setZN(_v); }
+cycles += 6;
+nmi_pc = 0x9897;
+nmi_poll("b1_L9894");
+X = RD(0x0612); setZN(X);
+cycles += 4;
+nmi_pc = 0x989A;
+nmi_poll("b1_L9894");
+{ uint8_t _m = 0x04; uint8_t _r = (uint8_t)(X - _m); P = (uint8_t)((P & 0x7C) | (X >= _m ? 1 : 0) | (_r == 0 ? 2 : 0) | (_r & 0x80)); }
+cycles += 2;
+nmi_pc = 0x989C;
+nmi_poll("b1_L9894");
+cycles += 2;
+if ((!(P & 0x02))) { cycles += 1; b1_L98A3(); return; }
+b1_L989E(); return;
+}
+static void __attribute__((used)) b1_L989E(void) {
+nmi_pc = 0x989E;
+nmi_poll("b1_L989E");
+X = 0x00; setZN(X);
+cycles += 2;
+nmi_pc = 0x98A0;
+nmi_poll("b1_L989E");
+WR(0x0612, X);
+cycles += 4;
+b1_L98A3(); return;
+}
+static void __attribute__((used)) b1_L98A3(void) {
+nmi_pc = 0x98A3;
+nmi_poll("b1_L98A3");
+A = RD((uint16_t)(0x98B2 + X)); setZN(A);
+cycles += 4 + ((((0x98B2 + X) & 0xFF00) != 0x9800) ? 1 : 0);
+nmi_pc = 0x98A6;
+nmi_poll("b1_L98A3");
+WR(0x0185, A);
+cycles += 4;
+nmi_pc = 0x98A9;
+nmi_poll("b1_L98A3");
+WR(0xF0, A);
+cycles += 3;
+b1_L98AB(); return;
+}
+static void __attribute__((used)) b1_L98AB(void) {
+nmi_pc = 0x98AB;
+nmi_poll("b1_L98AB");
+cycles += 6;
+return;
+nmi_pc = 0x98AC;
+nmi_poll("b1_L98AB");
 }
 static void __attribute__((used)) b1_entry_98B6(void) {
 nmi_pc = 0x98B6;
@@ -5974,6 +6343,122 @@ cycles += 6;
 return;
 nmi_pc = 0xA179;
 nmi_poll("b1_LA16F");
+}
+static void __attribute__((used)) b1_entry_A179(void) {
+nmi_pc = 0xA179;
+nmi_poll("b1_entry_A179");
+WR(0xF7, A);
+cycles += 3;
+nmi_pc = 0xA17B;
+nmi_poll("b1_entry_A179");
+X = A; setZN(X);
+cycles += 2;
+nmi_pc = 0xA17C;
+nmi_poll("b1_entry_A179");
+nmi_poll("b1_entry_A179");
+cycles += 6;
+stk[S] = 0xA1; S = (uint8_t)(S - 1);
+stk[S] = 0x7F; S = (uint8_t)(S - 1);
+b1_entry_A141();
+S = (uint8_t)(S + 2);
+nmi_pc = 0xA17F;
+nmi_poll("b1_entry_A179");
+nmi_pc = 0xA17F;
+nmi_poll("b1_entry_A179");
+Y = 0x04; setZN(Y);
+cycles += 2;
+b1_LA181(); return;
+}
+static void __attribute__((used)) b1_LA181(void) {
+nmi_pc = 0xA181;
+nmi_poll("b1_LA181");
+A = Y; setZN(A);
+cycles += 2;
+nmi_pc = 0xA182;
+nmi_poll("b1_LA181");
+stk[S] = A; S = (uint8_t)(S - 1);
+cycles += 3;
+nmi_pc = 0xA183;
+nmi_poll("b1_LA181");
+X = 0x1F; setZN(X);
+cycles += 2;
+b1_LA185(); return;
+}
+static void __attribute__((used)) b1_LA185(void) {
+nmi_pc = 0xA185;
+nmi_poll("b1_LA185");
+A = RD((uint16_t)(0x0180 + X)); setZN(A);
+cycles += 4 + ((((0x0180 + X) & 0xFF00) != 0x0100) ? 1 : 0);
+nmi_pc = 0xA188;
+nmi_poll("b1_LA185");
+P = (uint8_t)(P | 0x01);
+cycles += 2;
+nmi_pc = 0xA189;
+nmi_poll("b1_LA185");
+{ uint8_t _m = 0x10; uint16_t _r = (uint16_t)A - _m - ((P & 1) ? 0 : 1); uint8_t _R = (uint8_t)_r; P = (uint8_t)((P & 0x3C) | (_R == 0 ? 0x02 : 0) | (_R & 0x80) | ((_r & 0x100) ? 0 : 0x01) | ((((A ^ _m) & (A ^ _R)) & 0x80) ? 0x40 : 0)); A = _R; }
+cycles += 2;
+nmi_pc = 0xA18B;
+nmi_poll("b1_LA185");
+cycles += 2;
+if (((P & 0x01))) { cycles += 1; b1_LA18F(); return; }
+nmi_pc = 0xA18D;
+nmi_poll("b1_LA185");
+A = 0x0F; setZN(A);
+cycles += 2;
+b1_LA18F(); return;
+}
+static void __attribute__((used)) b1_LA18F(void) {
+nmi_pc = 0xA18F;
+nmi_poll("b1_LA18F");
+WR((uint16_t)(0x0180 + X), A);
+cycles += 5;
+nmi_pc = 0xA192;
+nmi_poll("b1_LA18F");
+X = (uint8_t)(X - 1); setZN(X);
+cycles += 2;
+nmi_pc = 0xA193;
+nmi_poll("b1_LA18F");
+cycles += 2;
+if ((!(P & 0x80))) { cycles += 1; b1_LA185(); return; }
+b1_LA195(); return;
+}
+static void __attribute__((used)) b1_LA195(void) {
+nmi_pc = 0xA195;
+nmi_poll("b1_LA195");
+X = RD(0xF7); setZN(X);
+cycles += 3;
+nmi_pc = 0xA197;
+nmi_poll("b1_LA195");
+nmi_poll("b1_LA195");
+cycles += 6;
+stk[S] = 0xA1; S = (uint8_t)(S - 1);
+stk[S] = 0x9A; S = (uint8_t)(S - 1);
+b1_entry_A141();
+S = (uint8_t)(S + 2);
+nmi_pc = 0xA19A;
+nmi_poll("b1_LA195");
+nmi_pc = 0xA19A;
+nmi_poll("b1_LA195");
+S = (uint8_t)(S + 1); A = stk[S]; setZN(A);
+cycles += 4;
+nmi_pc = 0xA19B;
+nmi_poll("b1_LA195");
+Y = A; setZN(Y);
+cycles += 2;
+nmi_pc = 0xA19C;
+nmi_poll("b1_LA195");
+Y = (uint8_t)(Y - 1); setZN(Y);
+cycles += 2;
+nmi_pc = 0xA19D;
+nmi_poll("b1_LA195");
+cycles += 2;
+if ((!(P & 0x02))) { cycles += 1; b1_LA181(); return; }
+nmi_pc = 0xA19F;
+nmi_poll("b1_LA195");
+cycles += 6;
+return;
+nmi_pc = 0xA1A0;
+nmi_poll("b1_LA195");
 }
 static void __attribute__((used)) b1_LA1A0(void) {
 nmi_pc = 0xA1A0;
@@ -24657,6 +25142,14 @@ static void b6_entry_89BF(void);
 static void b6_entry_8A6F(void);
 static void b6_entry_8AE9(void);
 static void b6_entry_8D4E(void);
+static void b6_entry_84C0(void);
+static void b6_L84C9(void);
+static void b6_L84E8(void);
+static void b6_L8517(void);
+static void b6_entry_8E20(void);
+static void b6_L8E2F(void);
+static void b6_L8E33(void);
+static void b6_L8E36(void);
 static void b6_entry_8E39(void);
 static void b6_entry_8E7B(void);
 static void b6_entry_8F5B(void);
@@ -29793,6 +30286,271 @@ cycles += 6;
 return;
 nmi_pc = 0x8D85;
 nmi_poll("b6_entry_8D4E");
+}
+static void __attribute__((used)) b6_entry_84C0(void) {
+nmi_pc = 0x84C0;
+nmi_poll("b6_entry_84C0");
+A = RD(0xB1); setZN(A);
+cycles += 3;
+nmi_pc = 0x84C2;
+nmi_poll("b6_entry_84C0");
+cycles += 2;
+if ((!(P & 0x02))) { cycles += 1; b6_L84C9(); return; }
+nmi_pc = 0x84C4;
+nmi_poll("b6_entry_84C0");
+A = 0x00; setZN(A);
+cycles += 2;
+nmi_pc = 0x84C6;
+nmi_poll("b6_entry_84C0");
+WR(0xB8, A);
+cycles += 3;
+nmi_pc = 0x84C8;
+nmi_poll("b6_entry_84C0");
+cycles += 6;
+return;
+nmi_pc = 0x84C9;
+nmi_poll("b6_entry_84C0");
+}
+static void __attribute__((used)) b6_L84C9(void) {
+nmi_pc = 0x84C9;
+nmi_poll("b6_L84C9");
+nmi_poll("b6_L84C9");
+cycles += 6;
+stk[S] = 0x84; S = (uint8_t)(S - 1);
+stk[S] = 0xCC; S = (uint8_t)(S - 1);
+b6_LC86E();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x84CC;
+nmi_poll("b6_L84C9");
+{ uint8_t _m = 0x40; A = (uint8_t)(A & _m); setZN(A); }
+cycles += 2;
+nmi_pc = 0x84CE;
+nmi_poll("b6_L84C9");
+cycles += 2;
+if (((P & 0x02))) { cycles += 1; b6_L8517(); return; }
+nmi_pc = 0x84D0;
+nmi_poll("b6_L84C9");
+A = RD(0x03F9); setZN(A);
+cycles += 4;
+nmi_pc = 0x84D3;
+nmi_poll("b6_L84C9");
+{ uint8_t _m = RD(0x03E9); A = (uint8_t)(A | _m); setZN(A); }
+cycles += 4;
+nmi_pc = 0x84D6;
+nmi_poll("b6_L84C9");
+{ uint8_t _m = RD(0x03D9); A = (uint8_t)(A | _m); setZN(A); }
+cycles += 4;
+nmi_pc = 0x84D9;
+nmi_poll("b6_L84C9");
+cycles += 2;
+if ((!(P & 0x02))) { cycles += 1; b6_L8517(); return; }
+nmi_pc = 0x84DB;
+nmi_poll("b6_L84C9");
+A = 0x02; setZN(A);
+cycles += 2;
+nmi_pc = 0x84DD;
+nmi_poll("b6_L84C9");
+nmi_poll("b6_L84C9");
+cycles += 6;
+stk[S] = 0x84; S = (uint8_t)(S - 1);
+stk[S] = 0xE0; S = (uint8_t)(S - 1);
+b6_entry_8E20();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x84E0;
+nmi_poll("b6_L84C9");
+A = 0x04; setZN(A);
+cycles += 2;
+nmi_pc = 0x84E2;
+nmi_poll("b6_L84C9");
+WR(0x52, A);
+cycles += 3;
+nmi_pc = 0x84E4;
+nmi_poll("b6_L84C9");
+A = 0x02; setZN(A);
+cycles += 2;
+nmi_pc = 0x84E6;
+nmi_poll("b6_L84C9");
+WR(0x0F, A);
+cycles += 3;
+b6_L84E8(); return;
+}
+static void __attribute__((used)) b6_L84E8(void) {
+b6_L84E8_top:;
+nmi_pc = 0x84E8;
+nmi_poll("b6_L84E8");
+X = RD(0x0F); setZN(X);
+cycles += 3;
+nmi_pc = 0x84EA;
+nmi_poll("b6_L84E8");
+A = RD((uint16_t)(0x851E + X)); setZN(A);
+cycles += 4 + ((((0x851E + X) & 0xFF00) != 0x8500) ? 1 : 0);
+nmi_pc = 0x84ED;
+nmi_poll("b6_L84E8");
+X = A; setZN(X);
+cycles += 2;
+nmi_pc = 0x84EE;
+nmi_poll("b6_L84E8");
+A = 0x00; setZN(A);
+cycles += 2;
+nmi_pc = 0x84F0;
+nmi_poll("b6_L84E8");
+WR((uint16_t)(0x0308 + X), A);
+cycles += 5;
+nmi_pc = 0x84F3;
+nmi_poll("b6_L84E8");
+A = RD(0x0F); setZN(A);
+cycles += 3;
+nmi_pc = 0x84F5;
+nmi_poll("b6_L84E8");
+P = (uint8_t)((P & 0x7C) | ((A & 0x80) ? 1 : 0)); A = (uint8_t)(A << 1); setZN(A);
+cycles += 2;
+nmi_pc = 0x84F6;
+nmi_poll("b6_L84E8");
+Y = A; setZN(Y);
+cycles += 2;
+nmi_pc = 0x84F7;
+nmi_poll("b6_L84E8");
+A = RD((uint16_t)(0x8518 + Y)); setZN(A);
+cycles += 4 + ((((0x8518 + Y) & 0xFF00) != 0x8500) ? 1 : 0);
+nmi_pc = 0x84FA;
+nmi_poll("b6_L84E8");
+WR((uint16_t)(0x0304 + X), A);
+cycles += 5;
+nmi_pc = 0x84FD;
+nmi_poll("b6_L84E8");
+A = RD((uint16_t)(0x8519 + Y)); setZN(A);
+cycles += 4 + ((((0x8519 + Y) & 0xFF00) != 0x8500) ? 1 : 0);
+nmi_pc = 0x8500;
+nmi_poll("b6_L84E8");
+WR((uint16_t)(0x0305 + X), A);
+cycles += 5;
+nmi_pc = 0x8503;
+nmi_poll("b6_L84E8");
+A = 0x01; setZN(A);
+cycles += 2;
+nmi_pc = 0x8505;
+nmi_poll("b6_L84E8");
+WR((uint16_t)(0x030F + X), A);
+cycles += 5;
+nmi_pc = 0x8508;
+nmi_poll("b6_L84E8");
+nmi_poll("b6_L84E8");
+cycles += 6;
+stk[S] = 0x85; S = (uint8_t)(S - 1);
+stk[S] = 0x0B; S = (uint8_t)(S - 1);
+b6_entry_8E39();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x850B;
+nmi_poll("b6_L84E8");
+nmi_poll("b6_L84E8");
+cycles += 6;
+stk[S] = 0x85; S = (uint8_t)(S - 1);
+stk[S] = 0x0E; S = (uint8_t)(S - 1);
+b6_entry_8E7B();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x850E;
+nmi_poll("b6_L84E8");
+{ uint8_t _v = (uint8_t)(RD(0x0F) - 1); WR(0x0F, _v); setZN(_v); }
+cycles += 5;
+nmi_pc = 0x8510;
+nmi_poll("b6_L84E8");
+cycles += 2;
+if ((!(P & 0x80))) { cycles += 1; goto b6_L84E8_top; }
+b6_L8517(); return;
+}
+static void __attribute__((used)) b6_L8517(void) {
+nmi_pc = 0x8512;
+nmi_poll("b6_L8517");
+A = 0x12; setZN(A);
+cycles += 2;
+nmi_pc = 0x8514;
+nmi_poll("b6_L8517");
+nmi_poll("b6_L8517");
+cycles += 6;
+stk[S] = 0x85; S = (uint8_t)(S - 1);
+stk[S] = 0x17; S = (uint8_t)(S - 1);
+b6_LEA67();
+S = (uint8_t)(S + 2);
+nmi_pc = 0x8517;
+nmi_poll("b6_L8517");
+cycles += 6;
+return;
+nmi_pc = 0x8518;
+nmi_poll("b6_L8517");
+}
+static void __attribute__((used)) b6_entry_8E20(void) {
+nmi_pc = 0x8E20;
+nmi_poll("b6_entry_8E20");
+WR(0x00, A);
+cycles += 3;
+nmi_pc = 0x8E22;
+nmi_poll("b6_entry_8E20");
+A = RD(0xB1); setZN(A);
+cycles += 3;
+nmi_pc = 0x8E24;
+nmi_poll("b6_entry_8E20");
+cycles += 2;
+if (((P & 0x02))) { cycles += 1; b6_L8E36(); return; }
+nmi_pc = 0x8E26;
+nmi_poll("b6_entry_8E20");
+A = RD(0xB1); setZN(A);
+cycles += 3;
+nmi_pc = 0x8E28;
+nmi_poll("b6_entry_8E20");
+P = (uint8_t)(P | 0x01);
+cycles += 2;
+nmi_pc = 0x8E29;
+nmi_poll("b6_entry_8E20");
+{ uint8_t _m = RD(0x00); uint16_t _r = (uint16_t)A - _m - ((P & 1) ? 0 : 1); uint8_t _R = (uint8_t)_r; P = (uint8_t)((P & 0x3C) | (_R == 0 ? 0x02 : 0) | (_R & 0x80) | ((_r & 0x100) ? 0 : 0x01) | ((((A ^ _m) & (A ^ _R)) & 0x80) ? 0x40 : 0)); A = _R; }
+cycles += 3;
+nmi_pc = 0x8E2B;
+nmi_poll("b6_entry_8E20");
+cycles += 2;
+if (((P & 0x02))) { cycles += 1; b6_L8E2F(); return; }
+nmi_pc = 0x8E2D;
+nmi_poll("b6_entry_8E20");
+cycles += 2;
+if (((P & 0x01))) { cycles += 1; b6_L8E33(); return; }
+b6_L8E2F(); return;
+}
+static void __attribute__((used)) b6_L8E2F(void) {
+nmi_pc = 0x8E2F;
+nmi_poll("b6_L8E2F");
+A = 0x00; setZN(A);
+cycles += 2;
+nmi_pc = 0x8E31;
+nmi_poll("b6_L8E2F");
+WR(0xB8, A);
+cycles += 3;
+b6_L8E33(); return;
+}
+static void __attribute__((used)) b6_L8E33(void) {
+nmi_pc = 0x8E33;
+nmi_poll("b6_L8E33");
+WR(0xB1, A);
+cycles += 3;
+nmi_pc = 0x8E35;
+nmi_poll("b6_L8E33");
+cycles += 6;
+return;
+nmi_pc = 0x8E36;
+nmi_poll("b6_L8E33");
+}
+static void __attribute__((used)) b6_L8E36(void) {
+nmi_pc = 0x8E36;
+nmi_poll("b6_L8E36");
+S = (uint8_t)(S + 1); A = stk[S]; setZN(A);
+cycles += 4;
+nmi_pc = 0x8E37;
+nmi_poll("b6_L8E36");
+S = (uint8_t)(S + 1); A = stk[S]; setZN(A);
+cycles += 4;
+nmi_pc = 0x8E38;
+nmi_poll("b6_L8E36");
+cycles += 6;
+return;
+nmi_pc = 0x8E39;
+nmi_poll("b6_L8E36");
 }
 static void __attribute__((used)) b6_entry_8E39(void) {
 nmi_pc = 0x8E39;
@@ -60223,7 +60981,7 @@ static void b7_L8523(void) { __builtin_trap(); } /* no window provider */
 static void b7_L8577(void) { __builtin_trap(); } /* no window provider */
 static void b7_L87FA(void) { __builtin_trap(); } /* no window provider */
 static void b7_L9000(void) { win_9000(); }
-static void b7_L9600(void) { __builtin_trap(); } /* no window provider */
+static void b7_L9600(void) { win_9600(); }
 static void b7_LA65F(void) { __builtin_trap(); } /* no window provider */
 static void b7_LA66D(void) { __builtin_trap(); } /* no window provider */
 static void b7_LB300(void) { win_B300(); }
@@ -60233,6 +60991,7 @@ nmi_poll("b7_LC5DD");
 cycles += 6;
 return;
 }
+static void b7_L84C0(void);
 static void b7_L844E(void);
 static void __attribute__((used)) b7_entry_CD36(void) {
 nmi_pc = 0xCD36;
@@ -60295,6 +61054,7 @@ nmi_poll("b7_entry_CD36");
 switch (_t) {
 case 0xC5DD: b7_LC5DD(); return;
 case 0x844E: b7_L844E(); return;
+case 0x84C0: b7_L84C0(); return;
 default: nmi_pc = _t; __builtin_trap(); } }
 }
 static void __attribute__((used)) b7_entry_808B(void) {
@@ -60780,6 +61540,8 @@ default: __builtin_trap();
 }
 
 static void b7_L844E(void) { win_844E(); }
+
+static void b7_L84C0(void) { win_84C0(); }
 static void win_8000(void) {
     if (swbank == prg[4]) { b4_entry_8000(); return; }
     if (swbank == prg[6]) { b6_entry_8000(); return; }
@@ -60840,6 +61602,10 @@ static void win_849E(void) {
     if (swbank == prg[1]) { b1_entry_849E(); return; }
     __builtin_trap();
 }
+static void win_84C0(void) {
+    if (swbank == prg[6]) { b6_entry_84C0(); return; }
+    __builtin_trap();
+}
 static void win_84DA(void) {
     if (swbank == prg[4]) { b4_L84DA(); return; }
     __builtin_trap();
@@ -60866,6 +61632,10 @@ static void win_9000(void) {
 }
 static void win_91CE(void) {
     if (swbank == prg[6]) { b6_entry_91CE(); return; }
+    __builtin_trap();
+}
+static void win_9600(void) {
+    if (swbank == prg[1]) { b1_entry_9600(); return; }
     __builtin_trap();
 }
 static void win_9DEA(void) {

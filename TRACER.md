@@ -222,3 +222,25 @@ runtime designs, so it waits for the engine phase:
   invariant. Writer candidates: bank1 B64D / bank4 980F region to $0166;
   $01C4 writer not yet identified.
 - Baseline determinism: mvfull rerun reproduces census2_baseline.log exactly.
+
+## 4826-HANG CLOSED 2026-12-01 (stale binary, not a port bug)
+- Symptom on record: 4826 movie run HANGS ~wall 18211 in b7_LC8B6 ($F9
+  NMI-sync wait) ~14 walls after movie START f17545; nostart variant hangs
+  ~wall 20556. Reproduced 2026-12-01 with a twist: the build/engine/eng_run
+  binary (Nov 30 04:35) predated VEC-84C0, so both tapes died EARLIER at a
+  CD36 trap, not a wait-loop hang -- gdb bt: b6_LCD36 -> b7_entry_CD36
+  SIGTRAP (__builtin_trap stub; $B8=0x02 -> $84C0 path unlinked in that
+  binary). The binary had been built by hand from combined.c, bypassing
+  tools/engine/mkrun.sh (which rewrites __builtin_trap to engine_trap +
+  builds -O0).
+- Fix: rebuilt eng_run via mkrun.sh from current combined.c (Nov 30 08:53,
+  includes VEC-84C0 + VEC-9600), gcc -O0. No source changes.
+- Proof (fresh binary): nostart tape (scratch-replay/t4826-nostart.tape)
+  trap-free to 21000 walls (past documented 20556); full tape regenerated
+  from jts-4826M.json via scratch-replay/movie2tape.py (start_hw 651,
+  walls 28000, holds 189,280,720,744 -- same W-651/story mapping as the
+  3380 census; movie START f17545 lands at wall 17855, +356 to the old
+  hang point) trap-free to 22000 walls (past documented 18211), traps=0
+  with NMI edges flowing throughout. Full-movie 28000 run in progress.
+- Lesson: after any combined.c refreeze, rebuild eng_run via mkrun.sh
+  before attributing new hangs/traps to the port.

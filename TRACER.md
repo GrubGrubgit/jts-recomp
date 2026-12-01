@@ -245,3 +245,36 @@ runtime designs, so it waits for the engine phase:
 - Lesson: after any combined.c refreeze, rebuild eng_run via mkrun.sh
   before attributing new hangs/traps to the port.
 Full-movie 28000 run DONE 2026-12-01: nmis=28000 wall=28002 traps=0 (entire 4826 movie covered).
+
+## 4826 live-input hang at ~17871 (2026-12-01; tape-cap fix fallout)
+- JTS 28k "full-movie proof" (14d50da) is VOID: tape engine capped inputs
+  at 8192 walls (now 131072 both games, binaries rebuilt -O0). Refix:
+  3380 full 32600 walls traps=0 clean (VRAM evolves, aligned-RAM diffs
+  stable) — that claim is now honestly earned.
+- 4826 with live inputs hangs at NMI 17871 (walls race, nmis stall).
+  Bisection (12000..17870 clean, 17871+ hangs) + watchpoints + core dump:
+  b7_entry_C8B2->LC8B6 spins on $F9==0x55; last NMI (17870) wrote
+  $2000=$FF=0x0F (screen+NMI off), so the NMI-side $F9 clearer can never run.
+- $FF poisoned by C1FC's PLA restore at wall 17869 (WR($FF)=0x0F at
+  combined_run.c:42333): C1FC#4 (entered wall ~15998, S0=0xB0, 4th nested
+  instance via C0DD-cycle) PHA'd $FF=0xB0 to stack $1B0, but the slot held
+  0x0F at PLA time. Slot watch (wall>15990) proved the clobber: wall 16000
+  b1_L9EB4 copies sound ROM $A056+X to $01A0+X (correct emulation of the
+  game's sound-RAM init); X=0x10 writes ROM byte 0x0F to $1B0 — the live
+  PHA slot, because the port's C1FC nesting sits ~16+ bytes deeper (S0=B0)
+  than HW tolerates.
+- Why so deep: C1FC#1..#3 (walls 1041/5820/11163) never return — each parks
+  in b1 L960B sound-channel loop (A12E bit4 exit flag never sets in-port;
+  1 iter/wall busy-loop, $167 still NMI-decrementing). Mesen's $162/$163
+  churn (00/01/08/88 with F1 cmds 2->1->6->2 across 15000-17640) while
+  port's freeze (08/08, F1 stuck 1 from C1FC#4's LC6ED). Aligned port-vs-
+  Mesen diff at 15000 already shows sound-state divergence ($A6/A7 pointer
+  26/95 vs 00/00, F1 1 vs 2, $FB, $167, $D0, F9) — the sound protocol is out
+  of phase (or mistranslated) well before the park, so the L960B exit combo
+  ((162^163)&162)&0x10 never forms in-port.
+- Suspects (not yet proven): bank4 song-init path ($9518-table -> $A6/A7)
+  taken differently; NMI/PPU-timing phase drift ($2002 raster behavior);
+  APU $4015 always-0 affecting tempo; a conditional early-return in one of
+  the 8 channel JSRs. Next: bracket the FIRST sound-state divergence below
+  wall 15000, then trace the channel-guard byte that differs.
+- Tape-cap fix (tools/engine/engine_main.c 8192->131072) included here.

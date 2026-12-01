@@ -4117,7 +4117,41 @@ static void b5_L861F(void) { __builtin_trap(); }
 static void b5_L862F(void) { __builtin_trap(); }
 static void b5_L8688(void) { __builtin_trap(); }
 static void b5_L86E3(void) { __builtin_trap(); }
-static void b5_L87A3(void) { __builtin_trap(); }
+static void b5_L87B0(void);
+static void __attribute__((used)) b5_L87A3(void) {
+nmi_pc = 0x87A3;
+nmi_poll("b5_L87A3");
+A = 0x00; setZN(A);
+cycles += 2;
+nmi_pc = 0x87A5;
+nmi_poll("b5_L87A3");
+WR((uint16_t)(0x07DA + X), A);
+cycles += 5;
+nmi_pc = 0x87A8;
+nmi_poll("b5_L87A3");
+A = RD(0xEA); setZN(A);
+cycles += 3;
+nmi_pc = 0x87AA;
+nmi_poll("b5_L87A3");
+cycles += 2;
+if (((P & 0x80))) { cycles += 1; b5_L87B0(); return; }
+nmi_pc = 0x87AC;
+nmi_poll("b5_L87A3");
+A = 0x40; setZN(A);
+cycles += 2;
+nmi_pc = 0x87AE;
+nmi_poll("b5_L87A3");
+WR(0xEA, A);
+cycles += 3;
+b5_L87B0(); return;
+}
+static void __attribute__((used)) b5_L87B0(void) {
+nmi_pc = 0x87B0;
+nmi_poll("b5_L87A3");
+nmi_poll("b5_L87A3");
+cycles += 3;
+b5_L86F7(); return;
+}
 static void b5_L87BA(void) { __builtin_trap(); }
 static void b5_L87E3(void) { __builtin_trap(); }
 static void __attribute__((used)) b5_L8813(void) {

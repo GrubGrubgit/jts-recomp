@@ -36,6 +36,7 @@ int (*uw_local_fn)(const char *, const char *, const char *);
 #define CYCLES_PER_FRAME 29781
 #define VBLANK_START (29781 - 2273)
 int mmc_shift = 0, mmc_count = 0;
+int jts_unwind = 0; /* TXS-UNWIND: 6502 txs-stack-discard pending (title sweep-final RTS-to-C09A) */
 uint8_t mmc_ctrl = 0x0C;
 uint8_t vram[0x800];
 uint8_t pal[32];
@@ -133,7 +134,7 @@ static inline void nmi_poll(const char *site) {
     { uint64_t _gap = cycles - last_poll_cyc; if (_gap > max_poll_gap) { max_poll_gap = _gap; max_gap_site = site; max_gap_wall = wall_no; max_gap_cyc = cycles; } }
     last_poll_cyc = cycles;
     sync_dots();
-    if (wall_no != presnap2_wall) { int _pi; presnap2_wall = wall_no; presnap2_cyc = cycles; for (_pi = 0; _pi < 2048; _pi++) presnap2_ram[_pi] = ram[_pi]; presnap2_S = S; presnap2_P = P; presnap2_A = A; presnap2_X = X; presnap2_Y = Y; presnap2_pc = nmi_pc; presnap2_scan = ppu_scan; presnap2_dot = ppu_dot; presnap2_vbl = vblank_on; }
+    if (0) { int _pi; presnap2_wall = wall_no; /* TESTONLY-neutered: keep wrap capture for frame-end compare */ presnap2_cyc = cycles; for (_pi = 0; _pi < 2048; _pi++) presnap2_ram[_pi] = ram[_pi]; presnap2_S = S; presnap2_P = P; presnap2_A = A; presnap2_X = X; presnap2_Y = Y; presnap2_pc = nmi_pc; presnap2_scan = ppu_scan; presnap2_dot = ppu_dot; presnap2_vbl = vblank_on; }
     if (in_nmi) return;
     if (need_nmi) {
         need_nmi = 0;

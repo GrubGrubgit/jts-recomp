@@ -244,3 +244,4 @@ runtime designs, so it waits for the engine phase:
   with NMI edges flowing throughout. Full-movie 28000 run in progress.
 - Lesson: after any combined.c refreeze, rebuild eng_run via mkrun.sh
   before attributing new hangs/traps to the port.
+Full-movie 28000 run DONE 2026-12-01: nmis=28000 wall=28002 traps=0 (entire 4826 movie covered).

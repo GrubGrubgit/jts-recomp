@@ -278,3 +278,28 @@ Full-movie 28000 run DONE 2026-12-01: nmis=28000 wall=28002 traps=0 (entire 4826
   the 8 channel JSRs. Next: bracket the FIRST sound-state divergence below
   wall 15000, then trace the channel-guard byte that differs.
 - Tape-cap fix (tools/engine/engine_main.c 8192->131072) included here.
+
+## 8ACE wrong-callee: 1074 sticky fork (2026-12-02; fixed, uncommitted)
+- SYMPTOM (EXP-A engine, sweep 285-1100 game-bytes-only): first sticky fork at
+  wall 1074: 373:c4/c0 375:4/0 379:7/3, ramp 1074-1086, explosion 1087+.
+  Old 454/479/490/1032/1037 chains all clean under EXP-A.
+  Remaining 298-307 / 759-768 / OAM-1047-1066-1081-1088-1098 clusters are
+  transients that reconverge (425-wall clean run 308-732).
+- ROOT CAUSE (ROM-proven): bank6 8ADE is JSR E1AA (bytes 20 AA E1) but
+  wp_8ace.py lifted it as b6_LE1A4 (E1A4 = JSR E20E arm). 15 sibling
+  LE1A4/LE1AA sites audited vs ROM: only 8ADE wrong.
+- MECHANISM (port trace w0f.log): slot-70 pass (X=70, Y=48, vec C556=8ACE)
+  takes DEC path, runs wrong E20E-LE214-LE217: writes 0B=04 0F=c4 0E=06
+  (cyc 31987331/42/58). Correct E1AA-E1E0 writes 0F=15+13 = 00+c0 = c0
+  (HW value). LCEC6 latches 13=0F 15=0B 19-OR-04; E3AD saves to 0373/5/9.
+  E1E0/E20E/LE214/LE217/D363/D376/D38F/D3AD/D3EC/D408/D412 lifts verified
+  byte-identical vs js.nes; D-loop branches/polarities/cycles all correct.
+- FIX: tools/lift/wp_8ace.py:37 + gen/bank6.c:8678 LE1A4-to-LE1AA;
+  build_combined.py regen (cc 0) + handfixes_reapply.py + mkrun.sh +
+  gcc -g -O0 eng_dbg (cp eng_fe). Post-fix sweep 285-1100: 1074+ sticky GONE
+  (1087 clean; 1081/1088/1093/1098 are reconverging OAM-family transients).
+- ALSO: runtime.h pad-strobe now sets pad_latch2 = 0 (was live pad byte);
+  HW-Mesen 4017 reads 0 (ora 164 = 00 at all walls). Zero sweep delta here.
+- STILL UNCOMMITTED: EXP-A (skip NMI at wall_no==2; mesen-wasm drops/delays
+  the first enabled NMI) + scan22 init + 8ACE fix + pad_latch2 fix.
+  TRUE wall pairing breaks under EXP-A by construction; use same-wall.

@@ -77,7 +77,7 @@ static inline void setZN(uint8_t v) {
 }
 static uint64_t wall_no = 0;
 static uint64_t pad_wall = 0;
-static uint64_t vbl_ack_wall = (uint64_t)-1; static uint64_t ppu_mclk = 0; static uint64_t mcpu_clk = 108; static uint64_t synced_cyc = 9; static int ppu_scan = -1; static int ppu_dot = 340; static uint32_t ppu_frame = 1; static uint8_t vblank_on = 0; static uint8_t cpu_nmi = 0; static uint8_t cpu_nmi_prev = 0; static uint8_t need_nmi = 0; static uint8_t prevent_vbl = 0; static uint8_t frame_pad = 0; static uint8_t presnap2_ram[2048]; static uint64_t presnap2_cyc; static uint8_t presnap2_S, presnap2_P, presnap2_A, presnap2_X, presnap2_Y; static uint16_t presnap2_pc; static uint64_t presnap2_wall = (uint64_t)-1; static int presnap2_scan, presnap2_dot; static uint8_t presnap2_vbl; static uint8_t polled_pad = 0; static uint64_t last_poll_cyc = 9; static uint64_t max_poll_gap = 0; static const char *max_gap_site = "none"; static uint64_t max_gap_wall = 0; static uint64_t max_gap_cyc = 0;
+static uint64_t vbl_ack_wall = (uint64_t)-1; static uint64_t ppu_mclk = 0; static uint64_t mcpu_clk = 108; static uint64_t synced_cyc = 9; static int ppu_scan = 22; static int ppu_dot = 0; static uint32_t ppu_frame = 1; static uint8_t vblank_on = 0; static uint8_t cpu_nmi = 0; static uint8_t cpu_nmi_prev = 0; static uint8_t need_nmi = 0; static uint8_t prevent_vbl = 0; static uint8_t frame_pad = 0; static uint8_t presnap2_ram[2048]; static uint64_t presnap2_cyc; static uint8_t presnap2_S, presnap2_P, presnap2_A, presnap2_X, presnap2_Y; static uint16_t presnap2_pc; static uint64_t presnap2_wall = (uint64_t)-1; static int presnap2_scan, presnap2_dot; static uint8_t presnap2_vbl; static uint8_t polled_pad = 0; static uint64_t last_poll_cyc = 9; static uint64_t max_poll_gap = 0; static const char *max_gap_site = "none"; static uint64_t max_gap_wall = 0; static uint64_t max_gap_cyc = 0;
 static inline int in_vblank_raw(void) {
     return (cycles % CYCLES_PER_FRAME) >= (uint64_t)VBLANK_START;
 }
@@ -138,6 +138,8 @@ static inline void nmi_poll(const char *site) {
     if (in_nmi) return;
     if (need_nmi) {
         need_nmi = 0;
+        /* EXP-A (2026-12-02): skip first-enabled-NMI to test mesen-parity hypothesis (port NMI at wall2 has no HW counterpart: HW ram-3 shows no DEC + F9 preserved). */
+        if (wall_no == 2) return;
         nmi_fire_now(wall_no, site);
     }
 }
@@ -256,7 +258,7 @@ static void WR(uint16_t a, uint8_t v) { sync_dots();
     if (a == 0x4016) {
         if (v & 1) {
             pad_pos1 = 0; pad_pos2 = 0;
-            if (pad_sample_fn) { uint8_t live = polled_pad; pad_latch1 = live; pad_latch2 = live; pad_bits = live; } /* P2 = same tape byte as P1, like tracer */
+            if (pad_sample_fn) { uint8_t live = polled_pad; pad_latch1 = live; pad_latch2 = 0; pad_bits = live; } /* P2 reads 0 like HW-Mesen 4017 */
             else { pad_latch1 = 0; pad_latch2 = 0; }
         }
         strobe = v & 1;

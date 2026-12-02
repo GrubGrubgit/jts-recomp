@@ -34,7 +34,7 @@ B = B + ["nmi_pc = 0x8ADA;", poll(L1),
 B = B + ["nmi_pc = 0x8ADC;", poll(L1), "X = 0x02; setZN(X);", "cycles += 2;"]
 B = B + ["nmi_pc = 0x8ADE;", poll(L1), poll(L1), "cycles += 6;"]
 B = B + ["stk[S] = 0x8A; S = (uint8_t)(S - 1);", "stk[S] = 0xE0; S = (uint8_t)(S - 1);",
-         "b6_LE1A4();", "S = (uint8_t)(S + 2);"]
+         "b6_LE1AA();", "S = (uint8_t)(S + 2);"]
 B = B + ["nmi_pc = 0x8AE1;", poll(L1), poll(L1), "cycles += 3;", "b6_L8AE9(); return;", "}"]
 B = B + ["static void __attribute__((used)) b6_L8AE4(void) {"]
 B = B + ["nmi_pc = 0x8AE4;", poll(L2), "X = 0x02; setZN(X);", "cycles += 2;"]

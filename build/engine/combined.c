@@ -33611,7 +33611,7 @@ nmi_poll("b6_entry_8ACE");
 cycles += 6;
 stk[S] = 0x8A; S = (uint8_t)(S - 1);
 stk[S] = 0xE0; S = (uint8_t)(S - 1);
-b6_LE1A4();
+b6_LE1AA();
 S = (uint8_t)(S + 2);
 nmi_pc = 0x8AE1;
 nmi_poll("b6_entry_8ACE");

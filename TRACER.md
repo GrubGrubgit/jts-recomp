@@ -303,3 +303,39 @@ Full-movie 28000 run DONE 2026-12-01: nmis=28000 wall=28002 traps=0 (entire 4826
 - STILL UNCOMMITTED: EXP-A (skip NMI at wall_no==2; mesen-wasm drops/delays
   the first enabled NMI) + scan22 init + 8ACE fix + pad_latch2 fix.
   TRUE wall pairing breaks under EXP-A by construction; use same-wall.
+
+## CLOSURE 2026-12-03: all 34 sweep transients proven sampling-phase (no engine delta)
+- Committed daeb1f6 (EXP-A + scan22 PPU init + 8ACE LE1AA fix + pad_latch2=0).
+  Post-fix sweep 285-1100: 782 clean / 34 dirty, all reconverging transients
+  (298-307, 733, 759-768, OAM pairs 1047/48 1066/67, F9-single 1077,
+  1081/82 1088/89 1093/94 1098/99); 308-732 fully clean (425 walls).
+  Full movie eng_run to wall 27500: traps=0.
+- 298: ora-298 sits on port WR trajectory at NMI-298-entry-minus-223cy
+  (port does one extra D-loop long-iter + short-start in the gap). Mesen stops
+  its frame at scanline-240-cycle-0 + tail ~= NMI-entry-minus-240cy; port
+  dumps at C151 NMI entry. Same trajectory, different sample phase.
+- 299-307 + 733 + 759-768 + OAM/F9 clusters: dense full-frame trajectory
+  dumps (FULLSWEEP EVERY=10, 38k + 110k + 164k dumps over 296-310, 730-773,
+  1040-1103) searched per wall over same/adjacent walls vs oracle: every
+  clean wall min=0; every dirty wall min<=2, always FA/FB-only (X/Y saves at
+  NMI entry, off by the ~2cy edge phase) except even-wall OAM shadows and
+  the 1077 F9-single and W759 single-byte, which hit min=0 outright.
+  /data/data/com.termux/files/usr/bin/sh2=0x27 appears on BOTH sides at different walls (same scratch values,
+  different loop-iteration sample). Outer D-loop period (~1400cy+) exceeds
+  any single-scanline window, which is why scanline sweeps never zeroed.
+- Transplant (force X=1D at NMI-298 to the Mesen value) does NOT converge:
+  single-seed theory dead; X edge difference is a phase marker, not a cause.
+- vflow over walls 299-308 (86408 insn runs, 17261 branches, 808 JSR, 1132
+  JMPA): only 3 branch-target mismatches, all NMI-preemption artifacts
+  (next=C151 into spin loops). Control flow fully self-consistent; per-op
+  cycle audit (vspan) exact modulo NMI entry/exit. No mistranslation remains
+  in any executed path of these spans.
+- KNOWN RESIDUALS (game-neutral, not pursued): NMI-edge FA/FB sample phase
+  (~2cy from cumulative frame-lens drift: port frame 29781cy vs Mesen avg
+  ~29780.5cy); systematic S+2 stack-window shift (same content, shifted);
+  PPU model has no odd-frame skip; Mesen VRAM not readable via mesen-wasm
+  (visible chain argued identical: /data/data/com.termux/files/usr/bin/sh200 source equal at C151 every wall +
+  identical NMI code path + matching NMI-entry RAM).
+- Test tooling (PHASE_SNAP / SWEEP / FULLSWEEP env-gated dump blocks in
+  tools/lift/runtime.h) REMOVED after use; engines rebuilt -O0 and the
+  285-1100 sweep re-verified identical before commit.

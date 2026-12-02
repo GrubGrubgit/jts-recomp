@@ -339,3 +339,31 @@ Full-movie 28000 run DONE 2026-12-01: nmis=28000 wall=28002 traps=0 (entire 4826
 - Test tooling (PHASE_SNAP / SWEEP / FULLSWEEP env-gated dump blocks in
   tools/lift/runtime.h) REMOVED after use; engines rebuilt -O0 and the
   285-1100 sweep re-verified identical before commit.
+## VRAM GAP CLOSED 2026-12-03 (stale C-stack frame reuses rewind-enter frame; S=01 killed upload buffer)
+- Symptom: port VRAM frozen from wall 320 (730/816 dirty walls 285-1100 vs Mesen ora states).
+  MAIN-332 correctly prepares a full nametable column buffer (LD4F2 0101=24 header, D3AF
+  payload byte-identical to Mesen W334, LD779 terminator), but NMI-332 CB14 reads 0101=C1
+  (terminate): the header was destroyed with no intervening WR. Port stops all nametable
+  writes after wall 319 (palette-only 310-319, then zero); NMI path, F0 gate and scroll all match HW.
+- Killer: C0DD-cycle JSRs push C0/C1 return addresses onto 0101 via stk[] with S=01 at entry.
+  S=01 baseline every wall 320-347 (healthy FB on the prep path). Forcing S=FF at first C0DD
+  entry makes VRAM bit-identical to Mesen 330-336 with clean RAM: entry-S offset is the whole gap.
+- Root cause (deterministic, GDB-proven): stale C-stack frame reuse. b4_rewind_enter returns 1 on
+  resume (w0=1 observed at its ret) but its x30 is stale +1476 = address after bl L8000, not the
+  call-site store. After enter#1 returns 0 on first pass, its dead C frame is reused by the
+  immediately following same-SP bl L8000; L8000 prologue saves LR over enter's saved LR slot
+  (identical -O0 sub/sp+stp layout, same slot). setjmp/longjmp state is intact (jb dumps identical,
+  ENTER1 prints, retval stored fresh) but enter's epilogue loads the stale LR and rets mid-body
+  post-L8000: the SITE-enter store and push/L8000 are skipped, then S+=2 executes and leaks (+2/wall
+  from wall 265: LDC60/C77D S=FD vs FB baseline, propagating to S=01 by wall 320).
+- Fix (durable, in lift): tools/lift/runtime.h adds static uint8_t b4_rewind_saved_S[8];
+  tools/lift/lift_bank7.py rep7 emits save/restore around all 4 rewind sites
+  (C11D/C258/D80A/DC28): save S pre-enter at current depth slot, restore post-if at current
+  depth slot. Normal/skip/mid-body landings all converge to entry S. Depth stays within [0,4].
+  Regen: gen/bank7.c (4 sites) -> build_combined.py -> handfixes_reapply.py -> rebuild -O0.
+- Proof: VRAM harness (port C151 dumps 285-1100 vs Mesen ora, matched-phase nominal f=W-1 best of
+  W-2/W-1/W): 790 clean / 26 dirty at nominal (was 86/730). All 26 are known transients:
+  299-307 + 760-768 wall-split column-upload straddles (reconverge by 308/769), 732/733 small,
+  1048/1067/1082/1089/1094/1099 odd tails best-phase 0 (wall-split). PAL min=0 all walls;
+  RAM worst 36, zero walls r>40, zero OAM/PAL nonzero. Targeted walls 330-336 VRAM nom=0.
+  Full movie eng_run to wall 27500: nmis=27500 wall=27503 traps=0.

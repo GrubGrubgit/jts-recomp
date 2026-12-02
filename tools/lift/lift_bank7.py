@@ -165,7 +165,7 @@ def rep7(old, new, expect=1):
     src = src.replace(old, new)
 for hi, lo in (("0xC1", "0x2F"), ("0xC2", "0x7A"), ("0xD8", "0x37"), ("0xDC", "0x51")):
     rep7('stk[S] = ' + hi + '; S = (uint8_t)(S - 1);' + NL + 'stk[S] = ' + lo + '; S = (uint8_t)(S - 1);' + NL + 'b7_L8000();' + NL + 'S = (uint8_t)(S + 2);',
-         'if (!b4_rewind_enter(' + hi + ', ' + lo + ')) { stk[S] = ' + hi + '; S = (uint8_t)(S - 1); stk[S] = ' + lo + '; S = (uint8_t)(S - 1); b7_L8000(); S = (uint8_t)(S + 2); b4_rewind_leave(); }')
+         'b4_rewind_saved_S[b4_rewind_depth] = S; if (!b4_rewind_enter(' + hi + ', ' + lo + ')) { stk[S] = ' + hi + '; S = (uint8_t)(S - 1); stk[S] = ' + lo + '; S = (uint8_t)(S - 1); b7_L8000(); S = (uint8_t)(S + 2); b4_rewind_leave(); } S = b4_rewind_saved_S[b4_rewind_depth];')
 open(OUT, "w").write(src)
 print("rewind post-process ok: b7_L8000 sites=4")
 def rep77(hi, lo):

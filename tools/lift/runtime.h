@@ -58,6 +58,7 @@ static jmp_buf b4_rewind_jb[4];
 static int b4_rewind_depth = 0;
 static int b4_rewind_armed = 0;
 static unsigned b4_rewind_ret[4];
+static uint8_t b4_rewind_saved_S[8];
 static int b4_rewind_enter(unsigned hi, unsigned lo) {
     if (b4_rewind_depth >= 4) return 0;
     if (setjmp(b4_rewind_jb[b4_rewind_depth]) == 0) {

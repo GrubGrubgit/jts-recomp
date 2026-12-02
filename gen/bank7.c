@@ -1614,7 +1614,7 @@ nmi_pc = 0xC12D;
 nmi_poll("b7_entry_C11D");
 nmi_poll("b7_entry_C11D");
 cycles += 6;
-if (!b4_rewind_enter(0xC1, 0x2F)) { stk[S] = 0xC1; S = (uint8_t)(S - 1); stk[S] = 0x2F; S = (uint8_t)(S - 1); b7_L8000(); S = (uint8_t)(S + 2); b4_rewind_leave(); }
+b4_rewind_saved_S[b4_rewind_depth] = S; if (!b4_rewind_enter(0xC1, 0x2F)) { stk[S] = 0xC1; S = (uint8_t)(S - 1); stk[S] = 0x2F; S = (uint8_t)(S - 1); b7_L8000(); S = (uint8_t)(S + 2); b4_rewind_leave(); } S = b4_rewind_saved_S[b4_rewind_depth];
 nmi_pc = 0xC130;
 nmi_poll("b7_entry_C11D");
 nmi_pc = 0xC130;
@@ -2707,7 +2707,7 @@ nmi_pc = 0xC278;
 nmi_poll("b7_LC258");
 nmi_poll("b7_LC258");
 cycles += 6;
-if (!b4_rewind_enter(0xC2, 0x7A)) { stk[S] = 0xC2; S = (uint8_t)(S - 1); stk[S] = 0x7A; S = (uint8_t)(S - 1); b7_L8000(); S = (uint8_t)(S + 2); b4_rewind_leave(); }
+b4_rewind_saved_S[b4_rewind_depth] = S; if (!b4_rewind_enter(0xC2, 0x7A)) { stk[S] = 0xC2; S = (uint8_t)(S - 1); stk[S] = 0x7A; S = (uint8_t)(S - 1); b7_L8000(); S = (uint8_t)(S + 2); b4_rewind_leave(); } S = b4_rewind_saved_S[b4_rewind_depth];
 nmi_pc = 0xC27B;
 nmi_poll("b7_LC258");
 nmi_pc = 0xC27B;
@@ -12471,7 +12471,7 @@ nmi_pc = 0xD835;
 nmi_poll("b7_entry_D80A");
 nmi_poll("b7_entry_D80A");
 cycles += 6;
-if (!b4_rewind_enter(0xD8, 0x37)) { stk[S] = 0xD8; S = (uint8_t)(S - 1); stk[S] = 0x37; S = (uint8_t)(S - 1); b7_L8000(); S = (uint8_t)(S + 2); b4_rewind_leave(); }
+b4_rewind_saved_S[b4_rewind_depth] = S; if (!b4_rewind_enter(0xD8, 0x37)) { stk[S] = 0xD8; S = (uint8_t)(S - 1); stk[S] = 0x37; S = (uint8_t)(S - 1); b7_L8000(); S = (uint8_t)(S + 2); b4_rewind_leave(); } S = b4_rewind_saved_S[b4_rewind_depth];
 nmi_pc = 0xD838;
 nmi_poll("b7_entry_D80A");
 nmi_pc = 0xD838;
@@ -13950,7 +13950,7 @@ nmi_pc = 0xDC4F;
 nmi_poll("b7_entry_DC28");
 nmi_poll("b7_entry_DC28");
 cycles += 6;
-if (!b4_rewind_enter(0xDC, 0x51)) { stk[S] = 0xDC; S = (uint8_t)(S - 1); stk[S] = 0x51; S = (uint8_t)(S - 1); b7_L8000(); S = (uint8_t)(S + 2); b4_rewind_leave(); }
+b4_rewind_saved_S[b4_rewind_depth] = S; if (!b4_rewind_enter(0xDC, 0x51)) { stk[S] = 0xDC; S = (uint8_t)(S - 1); stk[S] = 0x51; S = (uint8_t)(S - 1); b7_L8000(); S = (uint8_t)(S + 2); b4_rewind_leave(); } S = b4_rewind_saved_S[b4_rewind_depth];
 nmi_pc = 0xDC52;
 nmi_poll("b7_entry_DC28");
 nmi_pc = 0xDC52;

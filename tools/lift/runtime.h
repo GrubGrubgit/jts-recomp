@@ -5,7 +5,7 @@
 // stack-discard idiom (title sweep-final RTS-to-C09A); referenced by
 // lifted code, owned here.
 #define GAME_ID "jts"
-#define GAME_TIMEBASE 1
+#define GAME_TIMEBASE 2
 #define GAME_2002_CLEAR 1
 #include <setjmp.h>
 #include <stdint.h>

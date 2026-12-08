@@ -130,7 +130,24 @@ banks; 8KB banks 0xF/0xE). PRG pairs observed: fixed b7 + switchable
 b5 (sound) with b4 engine moments (fr810 pc=C821 prg=4). Palettes:
 bank-4 PPU-upload COMMAND STREAMS (fragments @0x8B52/0x925E/0x9262/
 0x9364: color runs inline after addr/len bytes, no 0x0F separators -
-command format decode is R6 work); 6 distinct area-1 bg palettes +
+command format decode is R6 work); 6 distinct area-1 bg palettes + fade frames in snaps.
+
+### 11b. Gameplay palette path found, driver decoded (R6 in progress, 2026-12-09)
+
+- PPU command streams (BD0/CF6/DA9/EA9/FE9/, table at ROM BC0
+  via (BBE)[A], chained end-to-start, -terminated) carry ATTR (3C0 32x2)
+  + nametable slices ONLY -- no Fxx commands. The stream format itself IS now
+  decoded (driver b4 : [hi,lo,count,rows], rows advance PPU addr by 0,
+  data RLE  nn vv runs /   literal escape, /data/data/com.termux/files/usr/bin/sh608 repeat state).
+- Live palette staging is RAM /data/data/com.termux/files/usr/bin/sh180-/data/data/com.termux/files/usr/bin/sh19F, uploaded to PPU F00 by fixed-bank
+  b7  (32B verbatim). Master copy /data/data/com.termux/files/usr/bin/sh621-/data/data/com.termux/files/usr/bin/sh640, fade L8AB9 (10/frame,
+  floor /data/data/com.termux/files/usr/bin/shF). /data/data/com.termux/files/usr/bin/sh180//data/data/com.termux/files/usr/bin/sh1A0 double-buffered (/data/data/com.termux/files/usr/bin/sh60B toggle), pre-filled /data/data/com.termux/files/usr/bin/shF.
+- Per-area colors: L988D copies a 21-byte record from bank-4 ROM 8B6+21*(A-1)
+  (file offset 0x118C6) into /data/data/com.termux/files/usr/bin/sh1A5-/data/data/com.termux/files/usr/bin/sh1BF, skipping mirror slots
+  (A8/AC/B0/B4/B8/BC); /data/data/com.termux/files/usr/bin/sh1A0-/data/data/com.termux/files/usr/bin/sh1A4 set elsewhere (open).
+- OPEN: area 1-2 record bytes exceed F (2///) -- high-bit meaning
+  unknown (PPU renders low 6 bits?); needs live-RAM/PPU proof before jtspal.js
+  + editor tab + pins. Title (A==0/6) skips this path -- title source open.
 fade frames in snaps. Full per-area coverage needs longer tapes
 reaching areas 2+ (open).
 

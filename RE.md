@@ -151,6 +151,49 @@ command format decode is R6 work); 6 distinct area-1 bg palettes + fade frames i
 fade frames in snaps. Full per-area coverage needs longer tapes
 reaching areas 2+ (open).
 
+### 11c. Palette path closed for boot-to-area-1; editor sources (R6 done, 2026-12-09)
+
+- Selector: b4_L8417 (indirect-ZP-A0 := [L8AD9+X], LE), RAM-0609 := 1; b4_83EB
+  toggles RAM-060B (EOR 01) = the RAM-0180/RAM-01A0 double-buffer switch,
+  swaps RAM-0613/0614, sets F0. Live (gameplay tape: Start f240-252, B+Right
+  f300+): f398 idle (609=0,60B=0,A0=0) -> f399 select (609=1,60B=1,
+  A0=925B i.e. X=4) -> f400-404 consume (609=2, A0 walks 925B to 9361) ->
+  f405 done (609=0, A0=9361). 14 static 83EB call sites; which sets X=4
+  (boot-A) vs X=8 (area-1) per screen = open. A0/A1 streams (8AEB/8B1A)
+  have NO palette section (head+2 = FF/83, not 81); every other L8AD9 stream
+  carries its section at head+2 (925D/9363/8B4D/8C40/8D96/8F03).
+- Staging: ZP-A0-sparse palette section (8x marker + 3 colors, FF end) goes
+  to RAM-01A0 (32B row, 0F separators); 87BF crossfades RAM-0180 to RAM-01A0
+  into PPU (f412-431 about 6f per subpalette, P3 lags 1f). Post-converge the
+  RAM-0180 sprite half flickers vs PPU on alternate frames (buffer-toggle
+  residue); PPU mirror slots (3F10/14/18/1C) read 00 in wasm (hardware
+  mirrors 3F00) = display quirk, cosmetically irrelevant, no action.
+- Proven sources (stock ROM, trap-free + determinism x2):
+  title bank1+0x331D 4B bg1 of 10000f (resolves the old 10/00-slots question:
+  plain table bytes) + 2x9 colors at +0x3321/+0x332D, extras 20c0c7/0f0f0f
+  preserved (row0 vs row1 trigger open; live title f200-361 ASCII-pinned:
+  logo + text + bottom block);
+  story1 = bank7 rec0 at 0x1D8DA (RAM-0180 == rec0 exact f800-1103, loop tape);
+  story2 = bank1 A056 at 0x6066 (RAM-01A0 exact f1114, RAM-0180 f1123,
+  blink-anim f1127+: game rewrites RAM-0180 colors, P3 follows);
+  boot-A art screen = L8AD9 A2 925B-stream section at 925D
+  (38,16,27 / 2c,30,3c / 2c,1a,37 / 30,10,00; staged f400, converged f431,
+  ASCII f450: horizon + structures, no text);
+  boot-B text screen = L8AD9 A3 9361-stream section at 9363
+  (20,10,05 / 2c,30,3c / 00,16,0f / 06,16,27; staged f584, converged f616,
+  ASCII f650: text page + rule);
+  area-1 gameplay = L8AD9 A4 8B4B-stream section at 8B4D
+  (01,00,30 / 26,06,03 / 26,06,16 / 26,0c,03; staged f805, PPU fade-in
+  f810-1406: slot-3 flicker f1301-1332, ramp f1394-1406, gameplay f1406+/f1599).
+- Byte-valid but OPEN: bank7 rec1-10 (every byte below 40, triggers unknown);
+  L8AD9 A5/A6/A7 sections 8C40 (23B incl sprite 9D triplet 24,2a,26), 8D96,
+  8F03 (17B) - never staged on boot-to-area1 path (area 2+ candidates; need
+  the area-transition tape, cf jtsscreens wall-6181 note).
+- NEGATIVE: b4_L988D 21B records (98B6+21*(A-1): 5 valid A=1..5, A=6+ is
+  code, matching the old A==0/6-skip note) NEVER stage on this path
+  (RAM-01A5 to RAM-01BF untouched f380-1700) - excluded from editor model;
+  any areas-2+ role stays open.
+
 ## 12. Three-way comparison vs Blaster Master (2026-11-28)
 
 Full note: scratch/BM-COMPARE.md (shared with BM agent). Headlines:
